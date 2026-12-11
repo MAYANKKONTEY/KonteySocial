@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Desktop Uploader for IG",
+  "version": "1.4.0",
+  "description": "Post, schedule and grow on Instagram from desktop: music, planner, view predictions, viral radar and a reel analyzer.",
+  "minimum_chrome_version": "126",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open Desktop Uploader",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "host_permissions": [
+    "https://www.instagram.com/*",
+    "https://*.cdninstagram.com/*",
+    "https://*.fbcdn.net/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "src/ig-api.js",
+        "src/growth-core.js",
+        "src/media.js",
+        "src/styles.js",
+        "src/dom.js",
+        "src/store.js",
+        "src/feed.js",
+        "src/editor.js",
+        "src/ui.js",
+        "src/planner.js",
+        "src/insights.js",
+        "src/tools.js",
+        "src/grow.js",
+        "src/share-hook.js",
+        "src/feed-cleaner.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "permissions": [
+    "downloads",
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "notifications"
+  ]
+}
