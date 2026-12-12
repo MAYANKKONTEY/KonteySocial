@@ -17,7 +17,7 @@
   const SLOT_GAP_MS = 30 * 60e3;
   const KIND_LABEL = { post: 'Post', photo: 'Post', carousel: 'Carousel', reel: 'Reel', story: 'Story' };
 
-  const send = (msg) => chrome.runtime.sendMessage(msg).catch(() => null);
+  const send = (msg) => IGDU.ext.send(msg).catch(() => null);
 
   // ------------------------------------------------------------ scheduling
 

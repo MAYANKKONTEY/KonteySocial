@@ -24,6 +24,82 @@
     recent: () => recentProblems.slice(),
   };
 
+  // When KonteySocial is reloaded or updated, Chrome cuts off the copy already running in open
+  // tabs: every chrome.* call then fails with "Extension context invalidated". Only reloading
+  // the tab fixes it, so turn that into one clear message and tell the panel to offer a reload.
+  const STALE_MESSAGE = 'KonteySocial was updated or reloaded, so this tab lost its connection. Reload this Instagram tab (F5) and try again — your photos and videos are still on your computer.';
+  const goneListeners = [];
+  let gone = false;
+  const ext = {
+    alive() {
+      try {
+        return Boolean(chrome.runtime?.id);
+      } catch {
+        return false;
+      }
+    },
+    isGone: (err) => /extension context invalidated/i.test(String(err?.message || err || '')),
+    staleError() {
+      const err = new Error(STALE_MESSAGE);
+      err.extensionGone = true;
+      return err;
+    },
+    markGone() {
+      if (gone) return;
+      gone = true;
+      for (const fn of goneListeners) {
+        try {
+          fn();
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+    onGone(fn) {
+      goneListeners.push(fn);
+      if (gone) fn();
+    },
+    /** chrome.runtime.sendMessage that fails with the clear message above instead of Chrome's. */
+    async send(msg) {
+      if (!ext.alive()) {
+        ext.markGone();
+        throw ext.staleError();
+      }
+      try {
+        return await chrome.runtime.sendMessage(msg);
+      } catch (err) {
+        if (ext.isGone(err) || !ext.alive()) {
+          ext.markGone();
+          throw ext.staleError();
+        }
+        throw err;
+      }
+    },
+    STALE_MESSAGE,
+  };
+  IGDU.ext = ext;
+  // Safety net: any chrome.* call that still fails this way anywhere shows the reload bar
+  // instead of an uncaught error (which Chrome would list on the extension's Errors page).
+  window.addEventListener('unhandledrejection', (e) => {
+    if (ext.isGone(e.reason)) {
+      e.preventDefault();
+      ext.markGone();
+    }
+  });
+  window.addEventListener('error', (e) => {
+    if (ext.isGone(e.error || e.message)) {
+      e.preventDefault();
+      ext.markGone();
+    }
+  });
+  // Notice it even when nothing is clicked: content scripts keep running after the cut-off.
+  const aliveTimer = setInterval(() => {
+    if (!ext.alive()) {
+      clearInterval(aliveTimer);
+      ext.markGone();
+    }
+  }, 3000);
+
   const IG_WEB_APP_ID = '936619743392459';
   const ASBD_ID = '129477';
   const TRANSCODE_MAX_ATTEMPTS = 30;

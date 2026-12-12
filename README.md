@@ -8,7 +8,7 @@
 A free Chrome extension with no account, no server and no paid plan.</p>
 
 <p>
-<img src="https://img.shields.io/badge/version-1.6.2-ff7b00" alt="Version 1.6.2">
+<img src="https://img.shields.io/badge/version-1.6.3-ff7b00" alt="Version 1.6.3">
 <img src="https://img.shields.io/badge/Chrome-126%2B-ffa200?logo=googlechrome&logoColor=white" alt="Chrome 126 or newer">
 <img src="https://img.shields.io/badge/Manifest-V3-8b5e34" alt="Manifest V3">
 <img src="https://img.shields.io/badge/JavaScript-no%20libraries-583101?logo=javascript&logoColor=white" alt="JavaScript, no libraries">
@@ -248,7 +248,7 @@ It only uses numbers Instagram shows on posts. Posts that hide their like count 
 <summary><b>Tools</b></summary>
 <br>
 
-- **🩺 Check what works:** tests each part on your real account without posting anything: login, video recording, music search, getting a song from a reel (paste a reel link that shows a song name), and downloading and decoding the song. Click **📋 Copy report** and send it when asking for help: it also lists the last 20 problems the panel showed you (time, where, short message — no cookies or tokens). These handled problems are not printed as warnings, so Chrome's **Errors** button on the extension card only shows real crashes. The panel header shows which version is running (for example **v1.6.2**). When a post fails, Create also shows a red **Details** line with Instagram's exact answer.
+- **🩺 Check what works:** tests each part on your real account without posting anything: login, video recording, music search, getting a song from a reel (paste a reel link that shows a song name), and downloading and decoding the song. Click **📋 Copy report** and send it when asking for help: it also lists the last 20 problems the panel showed you (time, where, short message — no cookies or tokens). These handled problems are not printed as warnings, so Chrome's **Errors** button on the extension card only shows real crashes. The panel header shows which version is running (for example **v1.6.3**). When a post fails, Create also shows a red **Details** line with Instagram's exact answer.
 
 - **👥 Followers check** (your account only): lists who doesn't follow you back and fans you don't follow back. Run it again later to see who **unfollowed** you and who's **new**. **Export CSV** saves the full list. It reads slowly (one page every 1.5 s) and **never unfollows anyone for you**: mass unfollowing is the fastest way to get an account limited. Accounts over 10,000 followers are only partly scanned.
 - **💬 Text templates:** save replies and captions. Click into an Instagram chat box, then **Insert in chat**.
@@ -347,6 +347,7 @@ The extension has no server, analytics or third-party code. Uploads and download
 - **Send-button hook.** Instagram changes its page layout often, so this button may stop appearing. The **Reshare** tab always works with a pasted link.
 - **Codecs.** On Windows and macOS, renders are H.264/AAC MP4. Linux Chrome has no AAC encoder, so renders there use Opus audio, which Instagram may reject.
 - **Drafts and scheduled posts live in this browser only.** Clearing Instagram's site data or browsing data deletes them, and they don't sync to other computers. A scheduled post stores the prepared media, so it uses disk space until it's posted.
+- **After an update, reload open Instagram tabs.** When KonteySocial is updated or reloaded, Chrome cuts off the copy already running in open tabs (Chrome calls it "Extension context invalidated"). The panel then shows an orange **↻ Reload tab** bar and the orange button gets a red dot. Reload the tab and carry on.
 - **Saved music links can expire.** A draft or scheduled post with a song made days earlier may fail to load the song. Pick the song again if that happens.
 - **Not supported:** filters/presets beyond the three sliders, text or GIF stickers, polls, collaborators, HEIC photos, and stories longer than 60 s (trim them first).
 

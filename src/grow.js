@@ -52,7 +52,12 @@
     sub = k;
     r.seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sub === k)));
     log.reset();
-    ({ predict: renderPredict, radar: renderRadar, analyze: renderAnalyze, data: renderData })[k]();
+    Promise.resolve()
+      .then(() => ({ predict: renderPredict, radar: renderRadar, analyze: renderAnalyze, data: renderData })[k]())
+      .catch((err) => {
+        IGDU.debug.note(`grow ${k}`, err);
+        log.log(shell.explain(err), 'error');
+      });
   }
 
   async function busy(fn) {
@@ -519,7 +524,7 @@
         stat(String(f.followerHistory.length), 'follower snapshots'),
         stat(String(f.analyses.length), 'analyses'),
       ),
-      h('button', { class: 'btn primary', type: 'button', onclick: () => chrome.runtime.sendMessage({ type: 'IGDU_OPEN_DASHBOARD' }) }, '📊 Open dashboard (this computer)'),
+      h('button', { class: 'btn primary', type: 'button', onclick: () => IGDU.ext.send({ type: 'IGDU_OPEN_DASHBOARD' }).catch((err) => log.log(shell.explain(err), 'error')) }, '📊 Open dashboard (this computer)'),
       h('strong', {}, 'Online dashboard'),
       h('p', { class: 'small' }, '1. Export the data file. 2. Open the online dashboard. 3. Upload the file there. It is saved to your Claude account (private to you), so you can see it on your phone too.'),
       h(

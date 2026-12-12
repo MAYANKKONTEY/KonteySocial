@@ -49,6 +49,10 @@
     .panel > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--strip); }
     .panel > header strong { font: 700 30px/1 var(--head); letter-spacing: .02em; }
     .panel > header .ver { font: 600 11px/1 system-ui, sans-serif; letter-spacing: 0; margin-left: 8px; opacity: .8; vertical-align: middle; }
+    .stale { margin: 0 16px 10px; padding: 10px 12px; border-radius: 14px; background: #ffc78f; color: #3d2200; display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .stale[hidden] { display: none; }
+    .stale .btn.primary { background: #3d2200; border-color: #3d2200; color: #ffedd8; }
+    .launcher.stale-dot::after { content: ""; position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #c0392b; border: 2px solid #fff; }
     .brand-cat { display: inline-block; width: 30px; height: 30px; margin-right: 8px; vertical-align: -5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='16 20 96 94'%3E%3Cpath fill='%233d2200' d='M24 30 L50 46 Q64 41 78 46 L104 30 L102 66 Q104 104 64 106 Q24 104 26 66 Z'/%3E%3Cpath fill='%23ffd000' d='M38 70 Q47 58 56 70 Q47 80 38 70 Z M72 70 Q81 58 90 70 Q81 80 72 70 Z'/%3E%3Cpath fill='%23ff7b00' d='M58 84 L70 84 L64 91 Z'/%3E%3C/svg%3E") center / contain no-repeat; }
     .welcome { margin: 0 16px 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2); display: grid; gap: 8px; }
     .welcome[hidden] { display: none; }

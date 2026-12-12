@@ -372,6 +372,12 @@
       { class: 'panel', ref: 'panel', role: 'dialog', 'aria-label': 'KonteySocial', hidden: true },
       h('header', {}, h('strong', {}, h('span', { class: 'brand-cat', 'aria-hidden': 'true' }), 'KonteySocial', h('small', { class: 'ver', ref: 'version' }, `v${chrome.runtime.getManifest().version}`)), h('button', { class: 'icon-btn', type: 'button', ref: 'close', 'aria-label': 'Close' }, '×')),
       h(
+        'div',
+        { class: 'stale', ref: 'stale', role: 'alert', hidden: true },
+        h('span', {}, 'KonteySocial was updated. Reload this tab to keep using it.'),
+        h('button', { class: 'btn primary', type: 'button', ref: 'staleReload' }, '↻ Reload tab'),
+      ),
+      h(
         'section',
         { class: 'welcome', ref: 'welcome', hidden: true, 'aria-label': 'Welcome' },
         h('strong', {}, 'Welcome to KonteySocial'),
@@ -409,8 +415,8 @@
   function loadDisplayFont() {
     if (fontRequested || typeof FontFace !== 'function') return;
     fontRequested = true;
-    chrome.runtime
-      .sendMessage({ type: 'IGDU_FONT' })
+    IGDU.ext
+      .send({ type: 'IGDU_FONT' })
       .then((res) => {
         if (!res?.base64) return;
         const bin = atob(res.base64);
@@ -455,6 +461,14 @@
     IGDU.store.set('welcomed', true).catch(() => {});
   });
 
+  // This tab lost its link to the extension (it was updated/reloaded): say so and offer a reload.
+  IGDU.ext.onGone(() => {
+    $.stale.hidden = false;
+    $.launcher.title = 'KonteySocial was updated: reload this tab';
+    $.launcher.classList.add('stale-dot');
+  });
+  $.staleReload.addEventListener('click', () => location.reload());
+
   $.launcher.addEventListener('click', () => openPanel());
   $.close.addEventListener('click', closePanel);
   $.panel.addEventListener('keydown', (e) => {
@@ -487,7 +501,7 @@
     $.modesNav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
     for (const [key, v] of Object.entries(views)) v.el.hidden = key !== mode;
     try {
-      views[mode].onShow?.();
+      Promise.resolve(views[mode].onShow?.()).catch((err) => IGDU.debug.note(`open ${mode}`, err));
     } catch (err) {
       IGDU.debug.note(`open ${mode}`, err);
     }
@@ -541,6 +555,10 @@
   }
 
   function explain(err) {
+    if (err?.extensionGone || IGDU.ext.isGone(err)) {
+      IGDU.ext.markGone();
+      return IGDU.ext.STALE_MESSAGE;
+    }
     if (err instanceof api.IgError) {
       if (err.isAuth) return 'You are logged out. Log in to Instagram in this tab, then try again.';
       if (err.isRateLimited) return `Instagram is limiting this account: ${err.message}. Wait a while before trying again.`;
@@ -1365,6 +1383,7 @@
       const blob = track.file || (await dom.fetchBlob(track.audioUrl, 'audio'));
       return await audioCtx.decodeAudioData(await blob.arrayBuffer());
     } catch (err) {
+      if (err?.extensionGone || IGDU.ext.isGone(err)) throw IGDU.ext.staleError();
       throw new Error(`Couldn't load the song: ${err.message}`);
     }
   }
@@ -1660,7 +1679,7 @@
       IGDU.debug.note('create', err);
       createLog.log(explain(err), 'error');
       if (errorDetails(err)) createLog.log(`Details (send these if you ask for help): ${errorDetails(err)}`, 'error');
-      if (state.music) createLog.log('If this keeps failing, remove the song and try again; Instagram may not accept music from the web.', 'error');
+      if (state.music && !(err?.extensionGone || IGDU.ext.isGone(err))) createLog.log('If this keeps failing, remove the song and try again; Instagram may not accept music from the web.', 'error');
     } finally {
       createLog.progress(null);
       audioCtx.close();
@@ -2152,7 +2171,7 @@
         if (dl.cancel) break;
         downloadLog.status(`Saving ${i + 1} of ${queue.length}…`);
         downloadLog.progress(i / queue.length);
-        const res = await chrome.runtime.sendMessage({ type: 'IGDU_DOWNLOAD', ...job });
+        const res = await IGDU.ext.send({ type: 'IGDU_DOWNLOAD', ...job });
         if (res?.error) {
           failed++;
           downloadLog.log(`${job.filename.split('/').pop()}: ${res.error}`, 'error');

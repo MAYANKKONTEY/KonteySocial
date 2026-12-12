@@ -110,7 +110,7 @@
 
   /** Downloads bytes from Instagram's CDN through the service worker (avoids CORS/canvas tainting). */
   async function fetchBlob(url, kind) {
-    const res = await chrome.runtime.sendMessage({ type: 'IGDU_FETCH_BYTES', url, kind });
+    const res = await IGDU.ext.send({ type: 'IGDU_FETCH_BYTES', url, kind });
     if (!res || res.error) throw new Error(res?.error || 'Download failed');
     const binary = atob(res.base64);
     const bytes = new Uint8Array(binary.length);

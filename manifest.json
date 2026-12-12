@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "KonteySocial",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "Post, schedule and grow on Instagram from your computer: music on any post, planner, view predictions, viral radar.",
   "minimum_chrome_version": "126",
   "icons": {
