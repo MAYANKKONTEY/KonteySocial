@@ -83,6 +83,47 @@
       r.dOut.append(h('li', { class: level }, h('strong', {}, `${icon} ${title}`), detail ? h('span', { class: 'small' }, detail) : null));
       lines.push(`${icon} ${title}${detail ? ` — ${detail}` : ''}`);
     };
+    // Carousel with music, steps 1–2 for real: render 2 photo slides with the song, check the
+    // sound is in them, and upload them to Instagram like a carousel would. Nothing is posted.
+    const carouselMusicTest = async (song) => {
+      const slides = [];
+      for (let i = 0; i < 2; i++) {
+        const ok = await tryStep(`Carousel slide ${i + 1}: render with the song`, async () => {
+          const canvas = new OffscreenCanvas(1080, 1350);
+          const g = canvas.getContext('2d');
+          g.fillStyle = i ? '#583101' : '#ff7b00';
+          g.fillRect(0, 0, 1080, 1350);
+          const bitmap = await createImageBitmap(canvas);
+          const startSec = Math.min(i * 3, Math.max(0, song.duration - 3));
+          let out;
+          try {
+            out = await media.renderVideo({ source: { type: 'image', bitmap }, music: { buffer: song, startSec, volume: 1 }, width: 1080, height: 1350, durationSec: 3, originalVolume: 0, audioCtx });
+          } finally {
+            bitmap.close();
+          }
+          const back = await audioCtx.decodeAudioData(await out.blob.arrayBuffer()).catch(() => null);
+          let db = -Infinity;
+          if (back) {
+            const d = back.getChannelData(0);
+            let sum = 0;
+            for (let k = 0; k < d.length; k += 16) sum += d[k] * d[k];
+            db = 10 * Math.log10(sum / Math.ceil(d.length / 16) || 1e-12);
+          }
+          slides.push(out);
+          const sound = back ? (db > -60 ? `sound ${db.toFixed(0)} dB` : 'SILENT') : 'sound could not be read back';
+          const level = !back || db <= -60 ? 'fail' : 'ok';
+          return [level, `${(out.durationMs / 1000).toFixed(1)} s, ${Math.ceil(out.blob.size / 1024)} KB, ${out.mimeType}, ${sound}`];
+        });
+        if (!ok) return;
+      }
+      for (const [i, slide] of slides.entries()) {
+        const ok = await tryStep(`Carousel slide ${i + 1}: upload to Instagram (not posted)`, async () => {
+          const uploadId = await api.testSidecarVideoUpload(slide);
+          return ['ok', `Instagram accepted the video and cover (upload ${uploadId}). Unpublished uploads aren’t shown anywhere.`];
+        });
+        if (!ok) return;
+      }
+    };
     const tryStep = async (title, fn) => {
       try {
         const [level, detail] = await fn();
@@ -130,14 +171,16 @@
           blob = await dom.fetchBlob(track.audioUrl, 'audio');
           return ['ok', `${Math.round(blob.size / 1024)} KB, ${blob.type || 'unknown type'}`];
         });
+        let song = null;
         if (blob) {
           await tryStep('Decode the song', async () => {
-            const buf = await audioCtx.decodeAudioData(await blob.arrayBuffer());
-            return ['ok', `${buf.duration.toFixed(1)} s, ${buf.numberOfChannels} channel(s)`];
+            song = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+            return ['ok', `${song.duration.toFixed(1)} s, ${song.numberOfChannels} channel(s)`];
           });
         }
+        if (song) await carouselMusicTest(song);
       }
-      add('warn', 'Not tested here', 'Publishing with a song (that would post on your account). If posting fails, the red “Details” line in Create shows Instagram’s answer.');
+      add('warn', 'Not tested here', 'The last step, publishing (that would post on your account). If posting fails, the red “Details” line in Create shows Instagram’s answer, and “📋 Copy error report” copies everything.');
     } finally {
       audioCtx.close();
       const problems = IGDU.debug?.recent() || [];

@@ -569,6 +569,30 @@
     return err?.message || String(err);
   }
 
+  /** "📋 Copy error report" under a failed action: version, what was tried, the steps and Instagram's answer. */
+  function offerReport(log, err) {
+    log.action('📋 Copy error report', () => {
+      const lines = [
+        `KonteySocial ${chrome.runtime.getManifest?.().version || '?'} · ${navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] || 'Chrome ?'} · ${navigator.platform}`,
+        `Tab: ${state.tab} · items: ${state.items.map((it) => it.kind).join(', ') || 'none'} · music: ${state.music ? (state.music.track.own ? 'own audio' : 'Instagram song') : 'none'}${state.tab === 'carousel' && state.music ? ` (${state.carouselMusic})` : ''}`,
+        `Recorder: ${media.pickRecorderMime() || 'none'}`,
+        '',
+        'Steps:',
+        log.text(),
+      ];
+      if (errorDetails(err)) lines.push('', `Details: ${errorDetails(err)}`);
+      const problems = IGDU.debug?.recent() || [];
+      if (problems.length) {
+        lines.push('', 'Recent problems:');
+        for (const p of problems) lines.push(`- ${p.at} ${p.where}${p.status ? ` (HTTP ${p.status})` : ''}: ${p.message}`);
+      }
+      navigator.clipboard.writeText(lines.join('\n')).then(
+        () => log.log('Copied. Paste it in your message.'),
+        () => log.log('Couldn’t copy. Select the lines above and copy them by hand.', 'error'),
+      );
+    });
+  }
+
   addView('create', 'Create', $.createView);
   addView('reshare', 'Reshare', $.reshareView);
   addView('download', 'Download', $.downloadView);
@@ -1680,6 +1704,7 @@
       createLog.log(explain(err), 'error');
       if (errorDetails(err)) createLog.log(`Details (send these if you ask for help): ${errorDetails(err)}`, 'error');
       if (state.music && !(err?.extensionGone || IGDU.ext.isGone(err))) createLog.log('If this keeps failing, remove the song and try again; Instagram may not accept music from the web.', 'error');
+      offerReport(createLog, err);
     } finally {
       createLog.progress(null);
       audioCtx.close();
@@ -1813,6 +1838,8 @@
     } catch (err) {
       IGDU.debug.note('create', err);
       createLog.log(explain(err), 'error');
+      if (errorDetails(err)) createLog.log(`Details: ${errorDetails(err)}`, 'error');
+      offerReport(createLog, err);
     } finally {
       createLog.progress(null);
       audioCtx.close();

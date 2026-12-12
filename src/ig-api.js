@@ -1168,7 +1168,16 @@
     }
   }
 
+  /**
+   * Uploads one carousel slide video + cover exactly like publishCarousel does, but never
+   * publishes it: unpublished uploads are not shown anywhere. Used by Tools → Check what works.
+   */
+  async function testSidecarVideoUpload(item) {
+    return uploadVideoWithCover(item, 'sidecar');
+  }
+
   IGDU.api = {
+    testSidecarVideoUpload,
     IgError,
     searchHashtags,
     searchPlaces,

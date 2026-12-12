@@ -146,6 +146,14 @@
         list.append(li);
         li.scrollIntoView({ block: 'nearest' });
       },
+      /** A button inside the log (e.g. "Copy error report"). */
+      action(label, onClick) {
+        statusLine = null;
+        const li = h('li', {}, h('button', { class: 'btn', type: 'button', onclick: onClick }, label));
+        list.append(li);
+        li.scrollIntoView({ block: 'nearest' });
+      },
+      text: () => list.innerText,
       progress(fraction) {
         progressEl.hidden = fraction == null;
         if (fraction != null) bar.style.width = `${Math.round(fraction * 100)}%`;
