@@ -1,41 +1,85 @@
-<p align="center"><img src="docs/logo.svg" width="112" height="112" alt="KonteySocial cat logo"></p>
+<div align="center">
 
-<h1 align="center">KonteySocial</h1>
+<img src="docs/logo.svg" width="112" height="112" alt="KonteySocial cat logo">
 
-<p align="center"><b>Post, schedule and grow on Instagram from your computer.</b><br>
-Free and open source (MIT) · Chrome extension · v1.6.0 · no account, no server, no paid plan</p>
+<h1>KonteySocial</h1>
 
-> Not affiliated with, endorsed by or connected to Instagram or Meta. "Instagram" is a trademark of Meta Platforms, Inc.
+<p><b>Post, schedule and grow on Instagram from your computer.</b><br>
+A free Chrome extension with no account, no server and no paid plan.</p>
 
-## Start in 2 minutes
+<p>
+<img src="https://img.shields.io/badge/version-1.6.0-ff7b00" alt="Version 1.6.0">
+<img src="https://img.shields.io/badge/Chrome-126%2B-ffa200?logo=googlechrome&logoColor=white" alt="Chrome 126 or newer">
+<img src="https://img.shields.io/badge/Manifest-V3-8b5e34" alt="Manifest V3">
+<img src="https://img.shields.io/badge/JavaScript-no%20libraries-583101?logo=javascript&logoColor=white" alt="JavaScript, no libraries">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3d2200" alt="MIT license"></a>
+</p>
 
-1. **Download:** click [**konteysocial.zip**](https://github.com/MAYANKKONTEY/KonteySocial/raw/main/konteysocial.zip) and unzip it. You get a folder called `konteysocial`.
-2. **Open extensions:** type `chrome://extensions` in Chrome's address bar and press Enter.
-3. **Turn on Developer mode:** the switch at the top right.
-4. **Add it:** click **Load unpacked** and choose the `konteysocial` folder.
-5. **Done.** Instagram opens by itself with a short welcome. Log in if you need to.
+<p>
+<a href="https://github.com/MAYANKKONTEY/KonteySocial/raw/main/konteysocial.zip"><b>⬇ Download</b></a> ·
+<a href="#quick-start">Quick start</a> ·
+<a href="#features">Features</a> ·
+<a href="#how-it-works">How it works</a> ·
+<a href="#limitations-and-risks">Risks</a>
+</p>
 
-**Every day:** click the 🐱 cat in Chrome's toolbar (or the orange **+** at the bottom right of Instagram). Pin the cat so it's always there: puzzle piece 🧩 → pin.
+<img src="store/images/screenshot-1-dashboard.png" width="100%" alt="KonteySocial dashboard with example data: followers, usual reel views, predictions in range and a follower chart">
 
-**Update to a new version:** download the new zip, replace the old folder's files, then click ↻ on the KonteySocial card in `chrome://extensions` and reload Instagram. Your drafts and settings stay.
+<sub>The dashboard, shown with example data.</sub>
 
-**Something not working?** Open the panel → **Tools** → **🩺 Check what works**, and copy the report into a [GitHub issue](https://github.com/MAYANKKONTEY/KonteySocial/issues).
+</div>
 
-You need Chrome 126 or newer (Edge and Brave work the same way). It runs inside instagram.com and uses your logged-in session.
+> [!IMPORTANT]
+> **Early release.** Features were tested against simulated Instagram responses, not a live account. It uses Instagram's internal web endpoints, and automated use is against Instagram's Terms of Use. Read [Limitations and risks](#limitations-and-risks) first.
+> Not affiliated with or endorsed by Instagram or Meta.
 
-## What it does
+## Why
 
-| Section | What you can do |
-|---|---|
-| **Create** | Post photos, videos, carousels, reels and stories. Edit each one: crop, resize, rotate, adjust colour, trim. Tag people, @mention in captions and stories, and add music to **any** post — photo, video, carousel, reel or story: Instagram songs (search, or take the song from any reel) or your own audio file. |
-| **Reshare** | Put anyone's post or reel on your story with the app's send-button behaviour, credited and linked to the original. |
-| **Download** | Save posts, reels and story highlights from any profile you can see. You choose how many, which kind, and which ones. |
-| **Planner** | Schedule posts, save drafts, and see everything on a calendar. Set your favourite posting times. |
-| **Insights** | Followers, engagement rate, average likes, and the best day and time to post, for any public account or your own. |
-| **Grow** | **View predictor** (how many views a post will likely get, checked against the real result 48 h later, and the model retunes itself when it misses), **Viral Radar** (reels doing many times better than their account's usual), **Reel Analyzer** (cuts, hook speed, sound, a storytelling score and a plan to remake the idea in your own way), and a **dashboard**. |
-| **Tools** | Who doesn't follow you back and who unfollowed you, CSV export, text templates for DMs and captions, and hiding ads and suggested posts. |
+Posting, planning and checking results often means jumping between your phone, your computer and other tools. KonteySocial puts those jobs in one panel on instagram.com, with an estimate before you share.
 
-## Create
+## Features
+
+- **Create:** photos, videos, carousels, reels and stories, with crop, colour, trim, cover, tags and mentions.
+- **Music on any post:** search Instagram songs, take the song from a reel, or use your own audio file.
+- **Planner:** drafts, scheduling, a calendar and your own posting time slots.
+- **View predictor:** an estimate before you post, checked against the real number 48 hours later.
+- **Viral Radar and Reel Analyzer:** find outlier reels in your niche and see why they work.
+- **Insights:** engagement rate and the best day and time to post.
+- **Reshare and download:** credit the creator on your story, or save media for personal use.
+- **Tools:** follower check with CSV export, text templates and a cleaner feed. It never follows or unfollows for you.
+
+## Quick start
+
+1. **Download** [`konteysocial.zip`](https://github.com/MAYANKKONTEY/KonteySocial/raw/main/konteysocial.zip) and unzip it.
+2. **Open** `chrome://extensions` in Chrome.
+3. **Turn on** Developer mode (top right).
+4. **Click Load unpacked** and choose the `konteysocial` folder.
+5. **Log in** to Instagram, which opens by itself with a short welcome.
+
+Open the panel from the 🐱 toolbar icon or the orange **+** on Instagram. Edge and Brave work the same way.
+
+<details>
+<summary><b>Updating and getting help</b></summary>
+<br>
+
+- **Update:** download the new zip, replace the old folder's files, click ↻ on the KonteySocial card in `chrome://extensions`, then reload Instagram. Your drafts and settings stay.
+- **Problem:** open **Tools → 🩺 Check what works** and paste the report into a [GitHub issue](https://github.com/MAYANKKONTEY/KonteySocial/issues).
+
+</details>
+
+## Usage
+
+While you write a post, the footer shows an estimate like this:
+
+```text
+📈 Expected: about 3K views (likely 2.2K–4.1K · confidence good · from your last 24 posts)
+```
+
+Then **Save draft**, **🗓 Schedule** or **Share post**.
+
+<details>
+<summary><b>Create: formats, editor, mentions, hashtags and music</b></summary>
+<br>
 
 | Tab | Accepts | Published as |
 |---|---|---|
@@ -44,7 +88,7 @@ You need Chrome 126 or newer (Edge and Brave work the same way). It runs inside 
 | **Reel** | 1 video, or 1 photo | A Reel. A photo becomes a 3–60 s video. You choose whether it also shows in your feed. |
 | **Story** | 1 photo or video (≤ 60 s) | A 9:16 story. |
 
-### Edit (✎ on any item)
+#### Edit (✎ on any item)
 
 - **Crop:**
   - Shapes: Original, 1:1, 4:5 and 1.91:1 for posts; Original, 9:16, 4:5 and 1:1 for reels. Stories are always 9:16.
@@ -60,25 +104,25 @@ You need Chrome 126 or newer (Edge and Brave work the same way). It runs inside 
 
 Edited videos are re-rendered in real time, so a 30 s clip takes about 30 s. Keep the tab visible while it renders.
 
-### Mentions and tags
+#### Mentions and tags
 
 - **Captions:** type `@` and choose from the suggestions. Instagram allows 20 mentions and 30 hashtags per caption.
 - **Reels and videos:** tag people with the **Tag people** box. Reel tags have no position.
 
-### Hashtags, templates, location, links
+#### Hashtags, templates, location, links
 
 - **＃ Hashtags** (under the caption): search hashtags and see how many posts use each one (very popular, popular, medium, niche). Click one to add it. Save the caption's hashtags as a named **set** and insert the set into later posts. The counter shows how many of the 30 allowed you've used.
 - **✎ Caption templates:** insert text you saved in **Tools → Text templates**.
 - **Location:** search a place and attach it to a post, carousel or reel.
 - **Link sticker** (stories): paste a web address and choose top, middle or bottom. The sticker opens the link when tapped.
 
-### Save draft · Schedule · Share now
+#### Save draft · Schedule · Share now
 
 - **Save draft** keeps the post (files, edits, caption, music, tags) in this browser. Open it later from **Planner → Drafts**.
 - **🗓 Schedule** asks for a date and time (**Next free slot** picks your next free posting time). The post is prepared right away, so keep the tab visible until it says *Scheduled*.
 - **Share post** publishes now.
 
-### Music
+#### Music
 
 There are three ways to add a song. Use whichever works for you.
 
@@ -97,11 +141,15 @@ Where it works:
 - **If Instagram refuses the song tag** on a reel, video or mixed carousel, the post is sent again without the tag. The song still plays because it is part of the video, and the log says so. On a plain photo or a "song name only" carousel there would be no song, so it stops and tells you instead.
 - Reels with an **original sound** (no song name) can't be used. Pick a reel that shows a song name.
 
-## Grow
+</details>
+
+<details>
+<summary><b>Grow: predictor, Radar, Analyzer and dashboard</b></summary>
+<br>
 
 Open **Grow** in the panel. It has four parts.
 
-### Predict — views before you post
+#### Predict — views before you post
 
 While you write a post in **Create**, the footer shows an estimate, for example:
 
@@ -115,11 +163,11 @@ How it works:
 
 Honest limits: the range is an 80% range, so about 1 in 5 posts should land outside it even when the model is right. A post that goes viral will be missed: no tool can see Instagram's choices ahead of time. Stories are not predicted.
 
-### Radar — viral outliers
+#### Radar — viral outliers
 
 Add accounts in your niche (**+ Add this profile** on their page, up to 30) and click **Scan**. Each reel gets a score: **its views ÷ that account's usual views** (the median; pinned reels are left out). 5× means five times its usual. Filter by 7, 30 or 90 days. Accounts are read slowly (2 s apart), and private accounts are skipped.
 
-### Analyze — why a reel works
+#### Analyze — why a reel works
 
 Paste a reel link (or click **Analyze** in Radar). It measures:
 - the cuts and the average shot length, and when the first visual change happens (the hook),
@@ -129,18 +177,18 @@ Paste a reel link (or click **Analyze** in Radar). It measures:
 
 Use it to learn the idea, not to copy the reel. Make your own version with your own footage.
 
-### Data and the dashboard
+#### Data and the dashboard
 
 - **Open dashboard** opens a full page inside the extension: followers over time, predictions vs real results, how the model improved, Radar outliers, analyses and your recent posts. It updates live while Instagram syncs.
 - **Export data file** saves a JSON file (`igdu-feed`, version 1). It holds your username, follower counts, the public numbers and first caption line of your recent posts, the predictions, and Radar results. **No password, cookie or message.**
 - **Online dashboard** (optional): [open it](https://claude.ai/artifact/1a7TkPRLGTQgieJt2is9tM) and upload that file to see the same dashboard on any device. Signed-in viewers' files are kept in their own private space on that page; nobody else who opens it can see them, and **Remove from my account** deletes them. Without signing in, the file is only shown in that tab. The page code is in `web/` and is built with `node tools/build-online.js`.
 - **Delete Grow data** clears everything Grow stored in this browser.
 
-### Look
+</details>
 
-v1.4.1 uses a warm desert-at-sunset theme everywhere (panel, extension dashboard, online dashboard): cream sand, brown text, an orange-to-yellow sunset header and tall hand-drawn headings. Dark mode switches to deep brown. The heading font (Amatic SC) ships inside the extension, so nothing is loaded from the internet. Chart colors were checked for color-blind readers and contrast.
-
-## Reshare to your story
+<details>
+<summary><b>Reshare to your story</b></summary>
+<br>
 
 This works like the app's send button → **Add to story**.
 
@@ -150,7 +198,11 @@ This works like the app's send button → **Add to story**.
 
 The story shows the post as a card that names the creator. It is sent as a reshare sticker that links back to the original. If the creator has turned off resharing, the button is disabled.
 
-## Download
+</details>
+
+<details>
+<summary><b>Download</b></summary>
+<br>
 
 1. Open **Download**.
 2. Set **What** (posts and reels, posts only, or reels only) and **How many** (up to 1000).
@@ -164,7 +216,11 @@ Files are saved to `Downloads/Instagram/<username>/<date>_<code>.jpg|mp4`. Carou
 - Private accounts only work if you follow them.
 - **Downloaded content belongs to its creators.** Keep it for personal use, and don't repost it as your own without permission. Reposting can get your account copyright strikes.
 
-## Planner
+</details>
+
+<details>
+<summary><b>Planner and scheduling</b></summary>
+<br>
 
 - **Calendar:** blue dots are scheduled posts, green are posted, red are failed or missed. Click a day to see its posts.
 - **Scheduled:** **Post now**, **Reschedule**, **Edit** (turns it back into a draft), or **Delete**.
@@ -173,13 +229,21 @@ Files are saved to `Downloads/Instagram/<username>/<date>_<code>.jpg|mp4`. Carou
 
 How scheduling works: when the time comes, the extension opens Instagram in a background tab (if none is open) and posts. **Chrome must be running and you must be logged in.** If Chrome was closed at that time, the post goes out when Chrome starts again. If it's more than 12 hours late it is marked **missed** instead, so you can decide. You get a desktop notification either way.
 
-## Insights
+</details>
+
+<details>
+<summary><b>Insights</b></summary>
+<br>
 
 Type `@username` (or leave it empty for your own account), pick 12, 30 or 60 posts, and click **Analyse**. You'll see followers, engagement rate (average likes + comments ÷ followers), average likes, comments and reel views, posts per week, the best weekday and time of day (in your time zone), results by post type, and the top posts.
 
 It only uses numbers Instagram shows on posts. Posts that hide their like count are left out. With few posts, the "best time" bars are only a rough hint.
 
-## Tools
+</details>
+
+<details>
+<summary><b>Tools</b></summary>
+<br>
 
 - **🩺 Check what works:** tests each part on your real account without posting anything: login, video recording, music search, getting a song from a reel (paste a reel link that shows a song name), and downloading and decoding the song. Click **📋 Copy report** and send it when asking for help. When a post fails, Create also shows a red **Details** line with Instagram's exact answer.
 
@@ -187,13 +251,90 @@ It only uses numbers Instagram shows on posts. Posts that hide their like count 
 - **💬 Text templates:** save replies and captions. Click into an Instagram chat box, then **Insert in chat**.
 - **🧹 Clean feed:** hide sponsored posts and "Suggested for you" posts on the home feed.
 
-## Not included (on purpose)
+</details>
 
-- **Ghost mode** (watching stories or reading DMs without people knowing): it hides your activity from other people, so it isn't included.
-- **Growth autopilot / auto-follow / auto-like / mass unfollow:** this is the kind of automation that gets accounts banned.
-- **Downloading current stories:** highlights can be downloaded. Current stories can't, because opening them through the API would be a covert view.
-- **AI agents that comment, like or DM for you.**
-- **Copied content:** the Analyzer explains *why* a reel works. It does not download and repost it.
+## Online dashboard
+
+Export your data file from the extension and upload it to the [online dashboard](https://claude.ai/artifact/1a7TkPRLGTQgieJt2is9tM) to view it on any device. This step is optional. Details are under **Grow** above.
+
+<table>
+<tr>
+<td width="50%"><img src="store/images/screenshot-3-start.png" width="100%" alt="Online dashboard start screen with three steps: export, upload, come back"></td>
+<td width="50%"><img src="store/images/screenshot-2-example.png" width="100%" alt="Predicted ranges compared with real results, and the predictor's change log"></td>
+</tr>
+<tr>
+<td align="center"><sub>Upload your exported file</sub></td>
+<td align="center"><sub>Predictions vs real results (example data)</sub></td>
+</tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    BG["Service worker<br>alarms · downloads · CDN fetches"]
+    subgraph page["instagram.com tab"]
+        UI["Panel<br>Create · Planner · Grow · Tools"]
+        MEDIA["Media engine<br>canvas + MediaRecorder"]
+        API["Instagram web client"]
+        DB[("IndexedDB<br>drafts · scheduled")]
+    end
+    UI --> MEDIA --> API --> IG[("Instagram")]
+    UI <--> DB
+    UI <--> BG
+    UI --> FEED[("chrome.storage<br>Grow data")]
+    FEED --> DASH["Extension dashboard"]
+    DASH -. "you export a file" .-> WEB["Online dashboard"]
+```
+
+- **Content scripts** run the panel inside instagram.com and use your logged-in session.
+- **The service worker** handles what a page can't: alarms, notifications, downloads and media fetches.
+- **Scheduled posts** are rendered when you schedule them. Chrome must be running and logged in when they are due.
+
+## Project structure
+
+```text
+manifest.json          MV3 manifest
+src/
+  ui.js                Panel shell, Create, Reshare, Download
+  ig-api.js            Instagram web client
+  media.js             Crop and adjust engine, MP4 renderer
+  editor.js            Edit window
+  planner.js           Calendar and scheduled-post runner
+  growth-core.js       View predictor and scores (pure functions)
+  grow.js, feed.js     Grow tab, sync and prediction log
+  insights.js, tools.js
+  background.js        Service worker
+  dashboard*.js        Dashboard page and shared renderer
+web/, tools/           Online dashboard and its build script
+store/                 Chrome Web Store listing, privacy policy, images
+docs/                  Logo and teardown notes
+```
+
+## Build and release
+
+No dependencies and no build step for the extension.
+
+```bash
+git clone https://github.com/MAYANKKONTEY/KonteySocial.git
+# then use Load unpacked on the cloned folder
+```
+
+```bash
+# rebuild the release zip (manifest.json stays at the top)
+zip -r konteysocial.zip manifest.json icons fonts src dashboard.html dashboard.css LICENSE
+```
+
+```bash
+# rebuild web/dashboard.html (needs Node.js)
+node tools/build-online.js
+```
+
+Chrome Web Store material is in [`store/`](store/).
+
+## Privacy
+
+The extension has no server, analytics or third-party code. Uploads and downloads go directly between your browser and Instagram, and your data stays in your browser. The online dashboard only receives a file if you upload it there yourself. Full policy: [`store/PRIVACY.md`](store/PRIVACY.md).
 
 ## Limitations and risks
 
@@ -206,48 +347,22 @@ It only uses numbers Instagram shows on posts. Posts that hide their like count 
 - **Saved music links can expire.** A draft or scheduled post with a song made days earlier may fail to load the song. Pick the song again if that happens.
 - **Not supported:** filters/presets beyond the three sliders, text or GIF stickers, polls, collaborators, HEIC photos, and stories longer than 60 s (trim them first).
 
-## Files
+### Left out on purpose
 
-```
-manifest.json        MV3 manifest
-src/background.js    Toolbar button, CDN fetches, downloads, schedule alarms, notifications
-src/ig-api.js        Instagram web client: upload, publish, music, people, hashtags, places,
-                     followers, highlights, media, profiles
-src/media.js         Framing/crop/adjust engine, stickers, covers, reshare card, MP4 renderer
-src/editor.js        Edit modal (crop, adjust, trim, cover, people)
-src/store.js         Local storage: drafts/scheduled posts (IndexedDB) and settings
-src/ui.js            Panel shell + Create / Reshare / Download
-src/planner.js       Planner tab and the scheduled-post runner
-src/insights.js      Insights tab
-src/tools.js         Followers check, text templates, feed settings
-src/growth-core.js   View predictor, outlier score, caption stats, storytelling score (shared, no DOM)
-src/feed.js          Data feed: sync, predictions log, 48 h checks, export
-src/grow.js          Grow tab: Predict, Radar, Analyze, Data
-src/dashboard-view.js  Dashboard renderer (used by the extension page and the online page)
-dashboard.html, dashboard.css, src/dashboard.js  Dashboard page inside the extension
-fonts/               Amatic SC heading font (SIL Open Font License, see fonts/OFL-AmaticSC.txt)
-web/online.js, tools/build-online.js, web/dashboard.html  Online dashboard (upload your file)
-store/               Chrome Web Store listing, privacy policy, permission notes, images
-docs/TEARDOWN.md     Why tools like this grow, and what this project takes from that
-docs/logo.svg        The cat logo (icons/ holds the PNG sizes)
-src/feed-cleaner.js  Hides sponsored / suggested posts
-src/share-hook.js    Adds "Add to your story" to Instagram's share dialog
-src/dom.js, styles.js  Shared helpers and styles
-```
+- **Ghost mode** (watching stories or reading DMs without people knowing): it hides your activity from other people, so it isn't included.
+- **Growth autopilot / auto-follow / auto-like / mass unfollow:** this is the kind of automation that gets accounts banned.
+- **Downloading current stories:** highlights can be downloaded. Current stories can't, because opening them through the API would be a covert view.
+- **AI agents that comment, like or DM for you.**
+- **Copied content:** the Analyzer explains *why* a reel works. It does not download and repost it.
 
-## Privacy
+## Contributing
 
-There's no server, analytics or third-party code in the extension. Uploads go directly from your browser to Instagram, and downloads come directly from Instagram's CDN to your Downloads folder. Drafts, scheduled posts, templates, hashtag sets and follower snapshots stay in your browser.
-
-The online dashboard is the only part that sends anything anywhere, and only when you upload your file there yourself. Full policy: [`store/PRIVACY.md`](store/PRIVACY.md).
-
-## Build and release
-
-- **Use it now:** unzip `konteysocial.zip` and load it unpacked (see [Start in 2 minutes](#start-in-2-minutes)). Downloading the whole repo (Code → Download ZIP) also works: `manifest.json` is at the top.
-- **Rebuild the zip:** `zip -r konteysocial.zip manifest.json icons fonts src dashboard.html dashboard.css LICENSE`. Keep `manifest.json` at the top of the zip (the Chrome Web Store needs that; Windows and Mac still unzip it into a `konteysocial` folder).
-- **Chrome Web Store:** everything needed is in [`store/`](store/): listing text, privacy policy, permission notes, screenshots and the promo tile. Upload the same zip in the developer dashboard.
-- **Rebuild the online page:** `node tools/build-online.js` writes `web/dashboard.html` from the same renderer the extension uses.
+Bug reports are welcome in [issues](https://github.com/MAYANKKONTEY/KonteySocial/issues). Include the **Check what works** report.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Feature ideas were inspired by public descriptions of other creator tools; no code, names, logos or designs were copied.
+MIT, see [LICENSE](LICENSE). The heading font, Amatic SC, is under the [SIL Open Font License](fonts/OFL-AmaticSC.txt). Feature ideas were inspired by public descriptions of other creator tools; no code, names, logos or designs were copied.
+
+<div align="center">
+<sub>Built by <a href="https://github.com/MAYANKKONTEY">Mayank Kontey</a> · <a href="https://www.linkedin.com/in/mayank-kontey-312770370/">LinkedIn</a></sub>
+</div>
