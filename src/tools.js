@@ -107,7 +107,7 @@
       await tryStep('Music search', async () => {
         const results = await api.diagnoseMusicSearch('love');
         const good = results.find((x) => x.ok);
-        const detail = results.map((x) => `${x.name}: ${x.ok ? x.message : `HTTP ${x.status} ${x.message}`}`).join(' | ');
+        const detail = results.map((x) => `${x.name}: ${x.ok ? x.message : (/^HTTP /.test(x.message) ? x.message : `HTTP ${x.status} ${x.message}`)}`).join(' | ');
         if (good) {
           track = good.tracks[0];
           return ['ok', detail];
@@ -140,6 +140,9 @@
       add('warn', 'Not tested here', 'Publishing with a song (that would post on your account). If posting fails, the red “Details” line in Create shows Instagram’s answer.');
     } finally {
       audioCtx.close();
+      const problems = IGDU.debug?.recent() || [];
+      lines.push('', problems.length ? 'Recent problems (newest last):' : 'Recent problems: none');
+      for (const p of problems) lines.push(`- ${p.at} ${p.where}${p.status ? ` (HTTP ${p.status})` : ''}: ${p.message}`);
       report = lines.join('\n');
       r.dCopy.hidden = false;
       r.dRun.disabled = false;

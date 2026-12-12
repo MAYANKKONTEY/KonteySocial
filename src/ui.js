@@ -370,7 +370,7 @@
     h(
       'aside',
       { class: 'panel', ref: 'panel', role: 'dialog', 'aria-label': 'KonteySocial', hidden: true },
-      h('header', {}, h('strong', {}, h('span', { class: 'brand-cat', 'aria-hidden': 'true' }), 'KonteySocial'), h('button', { class: 'icon-btn', type: 'button', ref: 'close', 'aria-label': 'Close' }, '×')),
+      h('header', {}, h('strong', {}, h('span', { class: 'brand-cat', 'aria-hidden': 'true' }), 'KonteySocial', h('small', { class: 'ver', ref: 'version' }, `v${chrome.runtime.getManifest().version}`)), h('button', { class: 'icon-btn', type: 'button', ref: 'close', 'aria-label': 'Close' }, '×')),
       h(
         'section',
         { class: 'welcome', ref: 'welcome', hidden: true, 'aria-label': 'Welcome' },
@@ -489,7 +489,7 @@
     try {
       views[mode].onShow?.();
     } catch (err) {
-      console.error('[KonteySocial]', err);
+      IGDU.debug.note(`open ${mode}`, err);
     }
     const ctx = pageContext();
     if (mode === 'reshare' && !$.reshareInput.value && ctx.code) $.reshareInput.value = location.href;
@@ -1025,7 +1025,7 @@
       } else {
         setSearchStatus(err?.isAuth ? explain(err) : `Search failed: ${err.message}`, true);
       }
-      console.warn('[KonteySocial] music search:', err?.message || err);
+      IGDU.debug.note('music search', err);
     } finally {
       $.searchBtn.disabled = false;
       renderTracks();
@@ -1622,7 +1622,7 @@
       await IGDU.feed.logPrediction(ref, input, p, extra);
       return p;
     } catch (err) {
-      console.warn('[KonteySocial] prediction not saved', err);
+      IGDU.debug.note('prediction not saved', err);
       return null;
     }
   }
@@ -1657,7 +1657,7 @@
       await IGDU.planner?.recordPublished?.({ job, result, draftId, thumb: await draftThumb() });
       resetCreate();
     } catch (err) {
-      console.error('[KonteySocial]', err);
+      IGDU.debug.note('create', err);
       createLog.log(explain(err), 'error');
       if (errorDetails(err)) createLog.log(`Details (send these if you ask for help): ${errorDetails(err)}`, 'error');
       if (state.music) createLog.log('If this keeps failing, remove the song and try again; Instagram may not accept music from the web.', 'error');
@@ -1792,7 +1792,7 @@
       }
       resetCreate();
     } catch (err) {
-      console.error('[KonteySocial]', err);
+      IGDU.debug.note('create', err);
       createLog.log(explain(err), 'error');
     } finally {
       createLog.progress(null);
@@ -1915,7 +1915,7 @@
       const result = await api.publishStory(card, { reshare: { media: reshare.media, box: card.box } }, reshareLog.log);
       reshareLog.link('Added to your story! ', result.url, 'View your story');
     } catch (err) {
-      console.error('[KonteySocial]', err);
+      IGDU.debug.note('reshare', err);
       reshareLog.log(explain(err), 'error');
     } finally {
       state.busy = false;

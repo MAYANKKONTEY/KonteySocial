@@ -10,6 +10,20 @@
 
   const IGDU = (globalThis.IGDU = globalThis.IGDU || {});
 
+  // Problems the panel already showed to the user (a failed post, a refused search…).
+  // Kept for "Tools → Copy report" and logged at debug level: console.warn/error would make
+  // Chrome list them on the extension's Errors page as if the extension had crashed.
+  const recentProblems = [];
+  IGDU.debug = {
+    note(where, err) {
+      const message = String(err?.message || err || 'unknown').replace(/\s+/g, ' ').slice(0, 300);
+      recentProblems.push({ at: new Date().toTimeString().slice(0, 8), where, status: err?.status || 0, message });
+      if (recentProblems.length > 20) recentProblems.shift();
+      console.debug(`[KonteySocial] ${where}:`, err);
+    },
+    recent: () => recentProblems.slice(),
+  };
+
   const IG_WEB_APP_ID = '936619743392459';
   const ASBD_ID = '129477';
   const TRANSCODE_MAX_ATTEMPTS = 30;
@@ -463,6 +477,7 @@
   async function searchMusic(query) {
     const attempts = musicSearchAttempts(query);
     const errors = [];
+    const statuses = [];
     let anySucceeded = false;
     for (const [path, params, method] of attempts) {
       try {
@@ -472,11 +487,13 @@
         if (tracks.length) return tracks;
       } catch (err) {
         if (err.isAuth) throw err;
+        statuses.push(err.status || 0);
         errors.push(`${path.replace(/^https:\/\/[^/]+/, '')} → ${err.message}`);
       }
     }
     if (anySucceeded) return [];
-    const err = new IgError(`Instagram's website has no song search for this account. (${errors.join('; ')})`);
+    const same = statuses.length && statuses.every((x) => x === statuses[0]) ? statuses[0] : 0;
+    const err = new IgError(`Instagram's website has no song search for this account. (${errors.join('; ')})`, { status: same });
     err.searchUnavailable = true;
     throw err;
   }

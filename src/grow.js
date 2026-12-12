@@ -62,7 +62,7 @@
     try {
       await fn();
     } catch (err) {
-      console.error('[KonteySocial]', err);
+      IGDU.debug.note('grow', err);
       log.log(shell.explain(err), 'error');
     } finally {
       running = false;

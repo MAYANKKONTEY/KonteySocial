@@ -104,7 +104,7 @@
           try {
             await publishRecord(claimed);
           } catch (err) {
-            console.error('[KonteySocial] scheduled post failed', err);
+            IGDU.debug.note('scheduled post', err);
           }
         }
       });
@@ -130,7 +130,7 @@
         draft: null,
       });
     } catch (err) {
-      console.warn('[KonteySocial] could not save history', err);
+      IGDU.debug.note('save history', err);
     }
   }
 
