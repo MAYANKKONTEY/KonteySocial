@@ -56,7 +56,7 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.igduShare = '1';
-    btn.textContent = '＋ Add to your story (Desktop Uploader)';
+    btn.textContent = '＋ Add to your story (KonteySocial)';
     Object.assign(btn.style, {
       display: 'block',
       width: 'calc(100% - 32px)',

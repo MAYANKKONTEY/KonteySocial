@@ -1,8 +1,29 @@
-# Desktop Uploader for IG (Chrome extension) · v1.5.0
+<p align="center"><img src="docs/logo.svg" width="112" height="112" alt="KonteySocial cat logo"></p>
 
-Post, schedule and grow on Instagram from desktop Chrome. **Free and open source (MIT).** No account, no server, no paid plan.
+<h1 align="center">KonteySocial</h1>
+
+<p align="center"><b>Post, schedule and grow on Instagram from your computer.</b><br>
+Free and open source (MIT) · Chrome extension · v1.6.0 · no account, no server, no paid plan</p>
 
 > Not affiliated with, endorsed by or connected to Instagram or Meta. "Instagram" is a trademark of Meta Platforms, Inc.
+
+## Start in 2 minutes
+
+1. **Download:** click [**konteysocial.zip**](https://github.com/MAYANKKONTEY/KonteySocial/raw/main/konteysocial.zip) and unzip it. You get a folder called `konteysocial`.
+2. **Open extensions:** type `chrome://extensions` in Chrome's address bar and press Enter.
+3. **Turn on Developer mode:** the switch at the top right.
+4. **Add it:** click **Load unpacked** and choose the `konteysocial` folder.
+5. **Done.** Instagram opens by itself with a short welcome. Log in if you need to.
+
+**Every day:** click the 🐱 cat in Chrome's toolbar (or the orange **+** at the bottom right of Instagram). Pin the cat so it's always there: puzzle piece 🧩 → pin.
+
+**Update to a new version:** download the new zip, replace the old folder's files, then click ↻ on the KonteySocial card in `chrome://extensions` and reload Instagram. Your drafts and settings stay.
+
+**Something not working?** Open the panel → **Tools** → **🩺 Check what works**, and copy the report into a [GitHub issue](https://github.com/MAYANKKONTEY/KonteySocial/issues).
+
+You need Chrome 126 or newer (Edge and Brave work the same way). It runs inside instagram.com and uses your logged-in session.
+
+## What it does
 
 | Section | What you can do |
 |---|---|
@@ -13,20 +34,6 @@ Post, schedule and grow on Instagram from desktop Chrome. **Free and open source
 | **Insights** | Followers, engagement rate, average likes, and the best day and time to post, for any public account or your own. |
 | **Grow** | **View predictor** (how many views a post will likely get, checked against the real result 48 h later, and the model retunes itself when it misses), **Viral Radar** (reels doing many times better than their account's usual), **Reel Analyzer** (cuts, hook speed, sound, a storytelling score and a plan to remake the idea in your own way), and a **dashboard**. |
 | **Tools** | Who doesn't follow you back and who unfollowed you, CSV export, text templates for DMs and captions, and hiding ads and suggested posts. |
-
-It runs inside instagram.com and uses your logged-in session.
-
-## Install
-
-1. Unzip `ig-desktop-uploader.zip`.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `ig-desktop-uploader` folder.
-4. Log in at instagram.com.
-5. Click the toolbar icon, or the blue **+** button at the bottom right.
-
-Updating from an older version: load the new folder in the same place, or click ↻ on the extension card. Then reload any open Instagram tabs. v1.2 asks for new permissions (storage, alarms, notifications) for the Planner.
-
-You need Chrome 126 or newer.
 
 ## Create
 
@@ -222,6 +229,7 @@ fonts/               Amatic SC heading font (SIL Open Font License, see fonts/OF
 web/online.js, tools/build-online.js, web/dashboard.html  Online dashboard (upload your file)
 store/               Chrome Web Store listing, privacy policy, permission notes, images
 docs/TEARDOWN.md     Why tools like this grow, and what this project takes from that
+docs/logo.svg        The cat logo (icons/ holds the PNG sizes)
 src/feed-cleaner.js  Hides sponsored / suggested posts
 src/share-hook.js    Adds "Add to your story" to Instagram's share dialog
 src/dom.js, styles.js  Shared helpers and styles
@@ -235,7 +243,8 @@ The online dashboard is the only part that sends anything anywhere, and only whe
 
 ## Build and release
 
-- **Use it now:** unzip `ig-desktop-uploader.zip` and load it unpacked (see Install).
+- **Use it now:** unzip `konteysocial.zip` and load it unpacked (see [Start in 2 minutes](#start-in-2-minutes)). Downloading the whole repo (Code → Download ZIP) also works: `manifest.json` is at the top.
+- **Rebuild the zip:** `zip -r konteysocial.zip manifest.json icons fonts src dashboard.html dashboard.css LICENSE`. Keep `manifest.json` at the top of the zip (the Chrome Web Store needs that; Windows and Mac still unzip it into a `konteysocial` folder).
 - **Chrome Web Store:** everything needed is in [`store/`](store/): listing text, privacy policy, permission notes, screenshots and the promo tile. Upload the same zip in the developer dashboard.
 - **Rebuild the online page:** `node tools/build-online.js` writes `web/dashboard.html` from the same renderer the extension uses.
 

@@ -48,6 +48,12 @@
     .panel > header { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 16px 18px; margin-bottom: 10px; background: var(--sunset); color: var(--sunset-fg); }
     .panel > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--strip); }
     .panel > header strong { font: 700 30px/1 var(--head); letter-spacing: .02em; }
+    .brand-cat { display: inline-block; width: 30px; height: 30px; margin-right: 8px; vertical-align: -5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='16 20 96 94'%3E%3Cpath fill='%233d2200' d='M24 30 L50 46 Q64 41 78 46 L104 30 L102 66 Q104 104 64 106 Q24 104 26 66 Z'/%3E%3Cpath fill='%23ffd000' d='M38 70 Q47 58 56 70 Q47 80 38 70 Z M72 70 Q81 58 90 70 Q81 80 72 70 Z'/%3E%3Cpath fill='%23ff7b00' d='M58 84 L70 84 L64 91 Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+    .welcome { margin: 0 16px 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2); display: grid; gap: 8px; }
+    .welcome[hidden] { display: none; }
+    .welcome > strong { font: 700 24px/1 var(--head); color: var(--head-ink, var(--fg)); }
+    .welcome ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; }
+    .welcome .btn { justify-self: start; }
     .panel > header .icon-btn:hover { background: rgba(255, 255, 255, .25); }
     .icon-btn { border: 0; background: transparent; font-size: 22px; line-height: 1; padding: 4px 8px; border-radius: 8px; }
     .icon-btn:hover { background: var(--bg-2); }

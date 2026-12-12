@@ -3,10 +3,10 @@
 Copy each field into the developer dashboard. Don't name other products in the listing.
 
 ## Name
-Desktop Uploader for IG
+KonteySocial
 
-## Short description (max 132 characters — this one is 117)
-Post, schedule and grow on Instagram from desktop: music, planner, view predictions, viral radar and a reel analyzer.
+## Short description (max 132 characters — this one is 115)
+Post, schedule and grow on Instagram from your computer: music on any post, planner, view predictions, viral radar.
 
 ## Category
 Social & Communication
@@ -63,11 +63,11 @@ Lets a logged-in user create, schedule and review their own Instagram posts from
 ## Privacy practices tab
 - Data collected: **none sent to the developer.** Tick no data types (the extension stores data only on the user's device).
 - Certify: not sold, not used for unrelated purposes, not used for credit decisions.
-- Privacy policy URL: link to store/PRIVACY.md in the GitHub repo (or paste it into a GitHub Pages page).
+- Privacy policy URL: https://github.com/MAYANKKONTEY/KonteySocial/blob/main/store/PRIVACY.md
 
 ## Before you submit
 - [ ] Test once on a real account: Tools → Check what works. Fix anything red.
 - [ ] Bump `version` in manifest.json for each upload.
-- [ ] Upload ig-desktop-uploader.zip as is: manifest.json is at its top level and it holds only the extension files. To rebuild it: `zip -r ig-desktop-uploader.zip manifest.json icons fonts src dashboard.html dashboard.css README.md LICENSE`.
-- [ ] Be ready for questions about the name: Meta's brand rules limit using "Instagram"/"IG" in product names. If review objects, rename (for example "Desktop Uploader — post & schedule from your computer").
+- [ ] Upload konteysocial.zip as is: manifest.json is at its top level and it holds only the extension files. To rebuild it: `zip -r konteysocial.zip manifest.json icons fonts src dashboard.html dashboard.css LICENSE`.
+- [ ] Name: "KonteySocial" doesn't use "Instagram" or "IG", which keeps clear of Meta's brand rules. The listing only says it works *with* Instagram.
 - [ ] One-time $5 developer registration fee applies to your Google account (Google's fee, not ours).

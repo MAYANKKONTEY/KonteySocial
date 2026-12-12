@@ -355,11 +355,25 @@
   const root = h(
     'div',
     { class: 'root', ref: 'root' },
-    h('button', { class: 'launcher', type: 'button', ref: 'launcher', title: 'Open Desktop Uploader', 'aria-label': 'Open Desktop Uploader' }, '+'),
+    h('button', { class: 'launcher', type: 'button', ref: 'launcher', title: 'Open KonteySocial', 'aria-label': 'Open KonteySocial' }, '+'),
     h(
       'aside',
-      { class: 'panel', ref: 'panel', role: 'dialog', 'aria-label': 'Desktop Uploader', hidden: true },
-      h('header', {}, h('strong', {}, 'Desktop Uploader'), h('button', { class: 'icon-btn', type: 'button', ref: 'close', 'aria-label': 'Close' }, '×')),
+      { class: 'panel', ref: 'panel', role: 'dialog', 'aria-label': 'KonteySocial', hidden: true },
+      h('header', {}, h('strong', {}, h('span', { class: 'brand-cat', 'aria-hidden': 'true' }), 'KonteySocial'), h('button', { class: 'icon-btn', type: 'button', ref: 'close', 'aria-label': 'Close' }, '×')),
+      h(
+        'section',
+        { class: 'welcome', ref: 'welcome', hidden: true, 'aria-label': 'Welcome' },
+        h('strong', {}, 'Welcome to KonteySocial'),
+        h(
+          'ol',
+          {},
+          h('li', {}, 'Pick what to make: Post, Carousel, Reel or Story.'),
+          h('li', {}, 'Choose your photo or video. Add a caption and music if you want.'),
+          h('li', {}, 'Press Share — or save it and post it later from the Planner.'),
+        ),
+        h('p', { class: 'small' }, 'Tip: pin KonteySocial. Click the puzzle piece 🧩 at the top right of Chrome, then the pin next to KonteySocial. One click on the cat opens this panel.'),
+        h('button', { class: 'btn primary', type: 'button', ref: 'welcomeOk' }, 'Got it'),
+      ),
       h('nav', { class: 'modes', ref: 'modesNav', role: 'tablist' }),
       createView,
       reshareView,
@@ -399,6 +413,7 @@
 
   function openPanel(mode) {
     loadDisplayFont();
+    showWelcomeOnce();
     $.panel.hidden = false;
     $.launcher.hidden = true;
     if (mode) setMode(mode);
@@ -411,6 +426,23 @@
     $.launcher.hidden = false;
     $.audio.pause();
   }
+
+  // First open only: a 3-step "how to use" card. Dismissed for good with "Got it".
+  let welcomeChecked = false;
+  function showWelcomeOnce() {
+    if (welcomeChecked) return;
+    welcomeChecked = true;
+    IGDU.store
+      .get('welcomed')
+      .then((seen) => {
+        $.welcome.hidden = !!seen;
+      })
+      .catch(() => {});
+  }
+  $.welcomeOk.addEventListener('click', () => {
+    $.welcome.hidden = true;
+    IGDU.store.set('welcomed', true).catch(() => {});
+  });
 
   $.launcher.addEventListener('click', () => openPanel());
   $.close.addEventListener('click', closePanel);
@@ -446,7 +478,7 @@
     try {
       views[mode].onShow?.();
     } catch (err) {
-      console.error('[Desktop Uploader]', err);
+      console.error('[KonteySocial]', err);
     }
     const ctx = pageContext();
     if (mode === 'reshare' && !$.reshareInput.value && ctx.code) $.reshareInput.value = location.href;
@@ -970,7 +1002,7 @@
         err?.isAuth ? explain(err) : 'Instagram’s music search isn’t open to the web for your account. Paste a reel link that uses the song below, or use “My own audio”.',
         true,
       );
-      console.warn('[Desktop Uploader] music search', err);
+      console.warn('[KonteySocial] music search', err);
     } finally {
       $.searchBtn.disabled = false;
       renderTracks();
@@ -1545,7 +1577,7 @@
       await IGDU.feed.logPrediction(ref, input, p, extra);
       return p;
     } catch (err) {
-      console.warn('[Desktop Uploader] prediction not saved', err);
+      console.warn('[KonteySocial] prediction not saved', err);
       return null;
     }
   }
@@ -1580,7 +1612,7 @@
       await IGDU.planner?.recordPublished?.({ job, result, draftId, thumb: await draftThumb() });
       resetCreate();
     } catch (err) {
-      console.error('[Desktop Uploader]', err);
+      console.error('[KonteySocial]', err);
       createLog.log(explain(err), 'error');
       if (errorDetails(err)) createLog.log(`Details (send these if you ask for help): ${errorDetails(err)}`, 'error');
       if (state.music) createLog.log('If this keeps failing, remove the song and try again; Instagram may not accept music from the web.', 'error');
@@ -1715,7 +1747,7 @@
       }
       resetCreate();
     } catch (err) {
-      console.error('[Desktop Uploader]', err);
+      console.error('[KonteySocial]', err);
       createLog.log(explain(err), 'error');
     } finally {
       createLog.progress(null);
@@ -1838,7 +1870,7 @@
       const result = await api.publishStory(card, { reshare: { media: reshare.media, box: card.box } }, reshareLog.log);
       reshareLog.link('Added to your story! ', result.url, 'View your story');
     } catch (err) {
-      console.error('[Desktop Uploader]', err);
+      console.error('[KonteySocial]', err);
       reshareLog.log(explain(err), 'error');
     } finally {
       state.busy = false;

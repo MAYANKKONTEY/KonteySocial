@@ -83,6 +83,7 @@
     hashtagSets: [],
     scheduleMirror: {},
     followerSnapshot: null,
+    welcomed: false,
   };
 
   async function get(key) {

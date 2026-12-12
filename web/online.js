@@ -59,7 +59,7 @@
           'div',
           { class: 'wrap' },
           el('h1', {}, 'See your Instagram growth in one place'),
-          el('p', { class: 'sub' }, 'Followers over time, view predictions checked against real results, viral outliers in your niche and reel breakdowns — from the free Desktop Uploader extension.'),
+          el('p', { class: 'sub' }, 'Followers over time, view predictions checked against real results, viral outliers in your niche and reel breakdowns — from the free KonteySocial extension.'),
           el(
             'ol',
             { class: 'steps' },

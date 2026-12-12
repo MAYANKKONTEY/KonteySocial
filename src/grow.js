@@ -62,7 +62,7 @@
     try {
       await fn();
     } catch (err) {
-      console.error('[Desktop Uploader]', err);
+      console.error('[KonteySocial]', err);
       log.log(shell.explain(err), 'error');
     } finally {
       running = false;

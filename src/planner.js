@@ -104,7 +104,7 @@
           try {
             await publishRecord(claimed);
           } catch (err) {
-            console.error('[Desktop Uploader] scheduled post failed', err);
+            console.error('[KonteySocial] scheduled post failed', err);
           }
         }
       });
@@ -130,7 +130,7 @@
         draft: null,
       });
     } catch (err) {
-      console.warn('[Desktop Uploader] could not save history', err);
+      console.warn('[KonteySocial] could not save history', err);
     }
   }
 
@@ -394,7 +394,7 @@
         'Nothing scheduled. In Create, use 🗓 Schedule.',
       );
     else if (ui.tab === 'drafts') content = list(recs.filter((x) => x.status === 'draft').sort((a, b) => b.updatedAt - a.updatedAt), 'No drafts. In Create, use Save draft.');
-    else content = list(recs.filter((x) => x.status === 'posted').sort((a, b) => b.postedAt - a.postedAt).slice(0, 100), 'Nothing posted with Desktop Uploader yet.');
+    else content = list(recs.filter((x) => x.status === 'posted').sort((a, b) => b.postedAt - a.postedAt).slice(0, 100), 'Nothing posted with KonteySocial yet.');
     r.content.replaceChildren(...[content].flat().filter(Boolean));
   }
 

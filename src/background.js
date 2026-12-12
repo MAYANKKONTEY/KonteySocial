@@ -157,7 +157,7 @@ async function notify(title, message) {
     await chrome.notifications.create({
       type: 'basic',
       iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-      title: String(title || 'Desktop Uploader').slice(0, 80),
+      title: String(title || 'KonteySocial').slice(0, 80),
       message: String(message || '').slice(0, 300),
     });
   } catch {
@@ -173,7 +173,12 @@ async function wakeInstagram() {
     if (tab.id && tab.status === 'complete' && (await sendToTab(tab.id, { type: 'IGDU_CHECK_DUE' }))) return;
   }
   if (tabs.some((t) => t.status === 'loading')) return; // it will check on load
-  await chrome.tabs.create({ url: IG_HOME, active: false });
+  try {
+    await chrome.tabs.create({ url: IG_HOME, active: false });
+  } catch {
+    // No window open (e.g. Chrome still running on Mac with every window closed): open a quiet one.
+    await chrome.windows.create({ url: IG_HOME, focused: false, state: 'minimized' });
+  }
 }
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
@@ -194,4 +199,8 @@ async function restoreAlarms() {
 }
 
 chrome.runtime.onStartup.addListener(restoreAlarms);
-chrome.runtime.onInstalled.addListener(restoreAlarms);
+chrome.runtime.onInstalled.addListener((details) => {
+  restoreAlarms();
+  // Fresh install: open Instagram with the panel showing, so the welcome card is the first thing people see.
+  if (details?.reason === 'install') chrome.tabs.create({ url: `${IG_HOME}?igdu=open` }).catch(() => {});
+});

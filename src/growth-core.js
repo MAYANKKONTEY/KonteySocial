@@ -421,7 +421,7 @@
    * fields with the right types, so nothing unexpected reaches storage or the page.
    */
   function sanitizeFeed(raw) {
-    if (!raw || typeof raw !== 'object' || raw.schema !== FEED_SCHEMA) throw new Error('This is not a Desktop Uploader data file.');
+    if (!raw || typeof raw !== 'object' || raw.schema !== FEED_SCHEMA) throw new Error('This is not a KonteySocial data file.');
     if (raw.version > FEED_VERSION) throw new Error('This file is from a newer version. Update the dashboard.');
     const str = (x, max = 300) => (typeof x === 'string' ? x.slice(0, max) : '');
     const num = (x) => (isNum(x) ? x : null);

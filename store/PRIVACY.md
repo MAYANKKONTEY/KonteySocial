@@ -1,4 +1,4 @@
-# Privacy policy — Desktop Uploader for IG
+# Privacy policy — KonteySocial
 
 Last updated: 11 December 2026
 

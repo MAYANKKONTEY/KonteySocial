@@ -68,6 +68,6 @@
     });
   }
 
-  init().catch((err) => console.warn('[Desktop Uploader] feed cleaner', err));
+  init().catch((err) => console.warn('[KonteySocial] feed cleaner', err));
   globalThis.IGDU.feedCleaner = { _labelOf: labelOf, scanAll };
 })();

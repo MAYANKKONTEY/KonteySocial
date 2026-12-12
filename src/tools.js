@@ -77,7 +77,7 @@
     r.dRun.disabled = true;
     r.dCopy.hidden = true;
     r.dOut.replaceChildren();
-    const lines = [`Desktop Uploader ${chrome.runtime.getManifest().version} · ${navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] || 'Chrome ?'} · ${navigator.platform}`];
+    const lines = [`KonteySocial ${chrome.runtime.getManifest().version} · ${navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] || 'Chrome ?'} · ${navigator.platform}`];
     const add = (level, title, detail = '') => {
       const icon = { ok: '✅', warn: '⚠️', fail: '❌' }[level];
       r.dOut.append(h('li', { class: level }, h('strong', {}, `${icon} ${title}`), detail ? h('span', { class: 'small' }, detail) : null));

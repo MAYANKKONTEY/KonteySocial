@@ -250,7 +250,7 @@
         await sync();
       }
     } catch (err) {
-      console.debug('[Desktop Uploader] background sync skipped:', err.message);
+      console.debug('[KonteySocial] background sync skipped:', err.message);
     }
   }, 20000);
 
