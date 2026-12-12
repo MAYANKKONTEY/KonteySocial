@@ -40,11 +40,6 @@
     const m = Math.floor(s.length / 2);
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   }
-  function sd(xs) {
-    if (xs.length < 2) return null;
-    const m = mean(xs);
-    return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1));
-  }
 
   /** The number a post is judged by: views for reels/videos, likes for photos/carousels. */
   function metricOf(post) {
