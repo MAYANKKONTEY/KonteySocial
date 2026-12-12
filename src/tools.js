@@ -135,7 +135,11 @@
       }
     };
     try {
-      const loggedIn = await tryStep('Logged in to Instagram', async () => ['ok', `@${(await api.currentUser()).username}`]);
+      let me = null;
+      const loggedIn = await tryStep('Logged in to Instagram', async () => {
+        me = await api.currentUser();
+        return ['ok', `@${me.username}`];
+      });
       await tryStep('Video recording (needed for music)', async () => {
         const mime = media.pickRecorderMime();
         if (!mime) return ['fail', 'This Chrome can’t record MP4. Update Chrome.'];
@@ -143,6 +147,57 @@
         return ['ok', mime];
       });
       if (!loggedIn) return;
+
+      // Every feature that only reads, tested on this account. Nothing is posted, followed or deleted.
+      const short = (n) => (n == null ? '?' : dom.fmtCount(n));
+      let profile = null;
+      await tryStep('Profiles (Insights, Download, Followers)', async () => {
+        profile = await api.getUser(me.username);
+        return ['ok', `@${profile.username}: ${short(profile.followers)} followers, ${short(profile.postCount)} posts`];
+      });
+      let firstPost = null;
+      await tryStep('Your posts (Insights, Grow sync, Download)', async () => {
+        const page = await api.userFeedPage(profile?.id || me.id);
+        firstPost = page.items[0] || null;
+        return [page.items.length ? 'ok' : 'warn', page.items.length ? `${page.items.length} posts read` : 'No posts found on this account'];
+      });
+      await tryStep('Your reels (Grow, Radar)', async () => {
+        const page = await api.userClipsPage(profile?.id || me.id);
+        return ['ok', `${page.items.length} reels read`];
+      });
+      if (firstPost?.code) {
+        await tryStep('One post’s details (Analyze, Reshare, Download)', async () => {
+          const m = await api.getMedia(firstPost.code);
+          return ['ok', `${m.kind}, ${m.resources.length} file(s)`];
+        });
+        const firstFile = firstPost.resources?.[0]?.url || firstPost.thumb;
+        if (firstFile) {
+          await tryStep('Download a file from Instagram (Download, Analyze, Reshare)', async () => {
+            const blob = await dom.fetchBlob(firstFile, firstPost.resources?.[0]?.kind === 'video' ? 'video' : 'image');
+            return ['ok', `${Math.ceil(blob.size / 1024)} KB`];
+          });
+        }
+      }
+      await tryStep('Followers list (Tools → Followers check)', async () => {
+        const page = await api.friendshipsPage(profile?.id || me.id, 'followers');
+        return ['ok', `${page.users.length} read from the first page`];
+      });
+      await tryStep('Story highlights (Download)', async () => {
+        const list = await api.highlights(profile?.id || me.id);
+        return ['ok', `${list.length} highlights`];
+      });
+      await tryStep('Search people (@ mentions, tags)', async () => {
+        const users = await api.searchUsers('instagram');
+        return [users.length ? 'ok' : 'warn', `${users.length} results`];
+      });
+      await tryStep('Search hashtags', async () => {
+        const tags = await api.searchHashtags('travel');
+        return [tags.length ? 'ok' : 'warn', `${tags.length} results`];
+      });
+      await tryStep('Search places (location)', async () => {
+        const places = await api.searchPlaces('Mumbai');
+        return [places.length ? 'ok' : 'warn', `${places.length} results`];
+      });
 
       let track = null;
       await tryStep('Music search', async () => {
