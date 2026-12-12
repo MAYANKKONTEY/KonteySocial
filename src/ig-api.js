@@ -101,7 +101,8 @@
   }, 3000);
 
   const IG_WEB_APP_ID = '936619743392459';
-  const ASBD_ID = '129477';
+  // Same value instagram.com's own web app sends (BDHeaderConfig.ASBD_ID, checked 2026-12-12).
+  const ASBD_ID = '359341';
   const TRANSCODE_MAX_ATTEMPTS = 30;
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -136,6 +137,19 @@
     return match ? decodeURIComponent(match[1]) : '';
   }
 
+  // The page's build number, which Instagram's web client sends as X-Instagram-AJAX.
+  let rolloutHash;
+  function getRolloutHash() {
+    if (rolloutHash !== undefined) return rolloutHash;
+    try {
+      const m = document.documentElement.innerHTML.match(/"rollout_hash":"([0-9a-z]+)"/i);
+      rolloutHash = m ? m[1] : '';
+    } catch {
+      rolloutHash = '';
+    }
+    return rolloutHash;
+  }
+
   function baseHeaders() {
     const headers = {
       'X-CSRFToken': getCookie('csrftoken'),
@@ -143,6 +157,13 @@
       'X-ASBD-ID': ASBD_ID,
       'X-Requested-With': 'XMLHttpRequest',
     };
+    const ajax = getRolloutHash();
+    if (ajax) headers['X-Instagram-AJAX'] = ajax;
+    // Also sent by instagram.com's own client when the cookies are readable.
+    const mid = getCookie('mid');
+    if (mid) headers['X-Mid'] = mid;
+    const deviceId = getCookie('ig_did');
+    if (deviceId) headers['X-Web-Device-Id'] = deviceId;
     try {
       const claim = sessionStorage.getItem('www-claim-v2');
       if (claim) headers['X-IG-WWW-Claim'] = claim;
