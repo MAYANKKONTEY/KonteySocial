@@ -84,6 +84,7 @@
     scheduleMirror: {},
     followerSnapshot: null,
     welcomed: false,
+    musicSearchOff: 0,
   };
 
   async function get(key) {

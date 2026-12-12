@@ -8,7 +8,7 @@
 A free Chrome extension with no account, no server and no paid plan.</p>
 
 <p>
-<img src="https://img.shields.io/badge/version-1.6.0-ff7b00" alt="Version 1.6.0">
+<img src="https://img.shields.io/badge/version-1.6.1-ff7b00" alt="Version 1.6.1">
 <img src="https://img.shields.io/badge/Chrome-126%2B-ffa200?logo=googlechrome&logoColor=white" alt="Chrome 126 or newer">
 <img src="https://img.shields.io/badge/Manifest-V3-8b5e34" alt="Manifest V3">
 <img src="https://img.shields.io/badge/JavaScript-no%20libraries-583101?logo=javascript&logoColor=white" alt="JavaScript, no libraries">
@@ -40,7 +40,7 @@ Posting, planning and checking results often means jumping between your phone, y
 ## Features
 
 - **Create:** photos, videos, carousels, reels and stories, with crop, colour, trim, cover, tags and mentions.
-- **Music on any post:** search Instagram songs, take the song from a reel, or use your own audio file.
+- **Music on any post:** take the song from any reel or song page link (or search, where Instagram allows it), or use your own audio file.
 - **Planner:** drafts, scheduling, a calendar and your own posting time slots.
 - **View predictor:** an estimate before you post, checked against the real number 48 hours later.
 - **Viral Radar and Reel Analyzer:** find outlier reels in your niche and see why they work.
@@ -126,8 +126,11 @@ Edited videos are re-rendered in real time, so a 30 s clip takes about 30 s. Kee
 
 There are three ways to add a song. Use whichever works for you.
 
-1. **🎵 Search Instagram music:** type a song name and click **Search**. Instagram may block this search on the web. If it does, use way 2.
-2. **🎵 Song from a reel** (most reliable way to get an Instagram song): find any reel that uses the song you want (the song name shows under the username). Copy its link, paste it in **“Or paste a reel link that uses the song”**, and click **Get song**. If you have that reel open, just click **Use the song from this reel**. This works like the app's **Use audio** button.
+1. **🎵 Search Instagram music:** type a song name and click **Search**. ⚠️ For many accounts Instagram's **website has no song search** (it answers "Page Not Found"; only the phone app can search). KonteySocial then hides the search box for 7 days and shows the link box first (**Try search again** brings it back). Use way 2.
+2. **🎵 Song from a link** (the way that works on the web): paste a link in **“Paste a reel link or a song page link”** and click **Get song**. It works like the app's **Use audio** button.
+   - **A reel that uses the song** (the song name shows under the username): on Instagram, open the reel → share ➤ → **Copy link**.
+   - **A song page** (`instagram.com/reels/audio/…`): tap the song name on any reel → share → **Copy link**.
+   - If you have the reel or song page open, just click **Use the song from this reel / page**.
 3. **📁 My own audio:** choose an MP3, M4A or WAV file from your computer (up to 30 MB). It's mixed into the video, but Instagram won't show a song name, and it may mute videos with copyrighted songs it recognises.
 
 Then choose where the song starts (slider or **Highlight** buttons), press **▶ Preview**, and set how loud the video's own sound is.

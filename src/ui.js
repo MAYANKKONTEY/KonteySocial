@@ -197,12 +197,23 @@
             h('input', { type: 'search', ref: 'query', placeholder: 'Search Instagram music', 'aria-label': 'Search Instagram music' }),
             h('button', { class: 'btn', type: 'submit', ref: 'searchBtn' }, 'Search'),
           ),
+          h(
+            'p',
+            { class: 'small', ref: 'searchOffNote', hidden: true },
+            'Instagram’s website has no song search for your account, so get the song from a link instead. ',
+            h('button', { class: 'link-btn', type: 'button', ref: 'searchRetry' }, 'Try search again'),
+          ),
           h('button', { class: 'btn', type: 'button', ref: 'useThisReel', hidden: true }, '🎵 Use the song from this reel'),
           h(
             'form',
             { class: 'search', ref: 'reelForm' },
-            h('input', { type: 'search', ref: 'reelLink', placeholder: 'Or paste a reel link that uses the song', 'aria-label': 'Reel link to take the song from' }),
+            h('input', { type: 'search', ref: 'reelLink', placeholder: 'Paste a reel link or a song page link', 'aria-label': 'Reel or song page link to take the song from' }),
             h('button', { class: 'btn', type: 'submit', ref: 'reelBtn' }, 'Get song'),
+          ),
+          h(
+            'p',
+            { class: 'small' },
+            'How: on Instagram, open a reel that uses the song → share ➤ → Copy link. Or tap the song name → share → Copy link. Paste it here.',
           ),
         ),
         h(
@@ -495,6 +506,14 @@
   function parseCode(text) {
     const m = String(text || '').match(/\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,})/);
     return m ? m[1] : null;
+  }
+
+  /** A reel/post link → {kind:'reel', code}; a song page (instagram.com/reels/audio/<id>/) → {kind:'audio', id}. */
+  function parseMusicLink(text) {
+    const audio = String(text || '').match(/\/reels?\/audio\/(\d+)/);
+    if (audio) return { kind: 'audio', id: audio[1] };
+    const code = parseCode(text);
+    return code ? { kind: 'reel', code } : null;
   }
 
   function parseUsername(text) {
@@ -998,29 +1017,54 @@
       setSearchStatus(state.tracks.length ? '' : `No songs found for "${query}".`);
     } catch (err) {
       state.tracks = [];
-      setSearchStatus(
-        err?.isAuth ? explain(err) : 'Instagram’s music search isn’t open to the web for your account. Paste a reel link that uses the song below, or use “My own audio”.',
-        true,
-      );
-      console.warn('[KonteySocial] music search', err);
+      if (err?.searchUnavailable) {
+        // Not a bug we can fix from the web: remember it, and lead with the link box from now on.
+        setSearchOff(true);
+        setSearchStatus('No song search on Instagram’s website for your account. Paste a reel link that uses the song below (or use “My own audio”).', true);
+        $.reelLink.focus();
+      } else {
+        setSearchStatus(err?.isAuth ? explain(err) : `Search failed: ${err.message}`, true);
+      }
+      console.warn('[KonteySocial] music search:', err?.message || err);
     } finally {
       $.searchBtn.disabled = false;
       renderTracks();
     }
   });
 
-  // Song from a reel (works even when search is blocked: it reads the reel's music info).
+  // Remembered for 7 days: when Instagram's website has no music search for this account,
+  // hide the search box and lead with the link box. "Try search again" undoes it.
+  const SEARCH_OFF_MS = 7 * 24 * 3600 * 1000;
+  function applySearchOff(off) {
+    $.searchForm.hidden = off;
+    $.searchOffNote.hidden = !off;
+  }
+  function setSearchOff(off) {
+    applySearchOff(off);
+    IGDU.store.set('musicSearchOff', off ? Date.now() : 0).catch(() => {});
+  }
+  IGDU.store
+    .get('musicSearchOff')
+    .then((at) => applySearchOff(Boolean(at) && Date.now() - at < SEARCH_OFF_MS))
+    .catch(() => {});
+  $.searchRetry.addEventListener('click', () => {
+    setSearchOff(false);
+    setSearchStatus('');
+    $.query.focus();
+  });
+
+  // Song from a reel or a song page (works even when search is blocked: it reads the music info).
   async function useReelSong(link) {
-    const code = parseCode(link);
-    if (!code) {
-      setSearchStatus('Paste a reel link, like instagram.com/reel/…', true);
+    const target = parseMusicLink(link);
+    if (!target) {
+      setSearchStatus('Paste a reel link (instagram.com/reel/…) or a song page link (instagram.com/reels/audio/…).', true);
       return;
     }
     $.reelBtn.disabled = true;
     $.useThisReel.disabled = true;
     setSearchStatus('Getting the song…');
     try {
-      const track = await api.getReelSong(code);
+      const track = target.kind === 'audio' ? await api.getAudioPageSong(target.id) : await api.getReelSong(target.code);
       state.tracks = [track, ...state.tracks.filter((t) => t.id !== track.id)];
       selectTrack(track);
       setSearchStatus(`Using “${track.title}”${track.artist ? ` by ${track.artist}` : ''}.`);
@@ -1165,6 +1209,7 @@
     $.ownBox.hidden = state.musicSource !== 'own';
     $.tracks.hidden = state.musicSource !== 'ig';
     $.useThisReel.hidden = !/^\/(reel|reels)\//.test(location.pathname);
+    $.useThisReel.textContent = /\/reels?\/audio\//.test(location.pathname) ? '🎵 Use the song from this page' : '🎵 Use the song from this reel';
 
     const music = state.music;
     $.selected.hidden = !music;

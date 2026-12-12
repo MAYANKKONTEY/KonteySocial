@@ -70,6 +70,7 @@
     .body { flex: 1; overflow-y: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
     .hint { margin: 0; color: var(--muted); font-size: 13px; }
     .small { margin: 0; font-size: 12px; color: var(--muted); }
+    .link-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--fg); text-decoration: underline; cursor: pointer; }
     .error-text { color: var(--danger); }
 
     .drop {

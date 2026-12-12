@@ -97,7 +97,7 @@
     try {
       data = text ? JSON.parse(text) : {};
     } catch {
-      data = { message: text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) };
+      data = { message: htmlErrorMessage(text, res.status), html: true };
     }
 
     if (!res.ok || res.status === 202 || data.status === 'fail') {
@@ -105,6 +105,17 @@
       throw new IgError(message, { status: res.status, body: data });
     }
     return data;
+  }
+
+  /** A short message for an HTML page (e.g. Instagram's "Page Not Found"), never its scripts. */
+  function htmlErrorMessage(html, status) {
+    const unescape = (t) => t.replace(/&bull;/g, '•').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'");
+    const title = (String(html).match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1];
+    const text = title
+      ? unescape(title)
+      : String(html).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ');
+    const short = text.replace(/\s+/g, ' ').trim().slice(0, 120);
+    return short ? `HTTP ${status} (${short})` : `HTTP ${status}`;
   }
 
   let lastUploadId = 0;
@@ -411,7 +422,6 @@
     const sessionId = crypto.randomUUID();
     return [
       ['/api/v1/music/audio_global_search/', { query, browse_session_id: sessionId }],
-      ['https://i.instagram.com/api/v1/music/audio_global_search/', { query, browse_session_id: sessionId }],
       [
         '/api/v1/music/search_v2/',
         {
@@ -466,7 +476,9 @@
       }
     }
     if (anySucceeded) return [];
-    throw new IgError(`Instagram music isn't available to this web session. (${errors.join('; ')})`);
+    const err = new IgError(`Instagram's website has no song search for this account. (${errors.join('; ')})`);
+    err.searchUnavailable = true;
+    throw err;
   }
 
   // ------------------------------------------------------------ people
@@ -686,6 +698,39 @@
       throw new IgError(`This reel uses an original sound${by ? ` by @${by}` : ''}, not a song from Instagram's music library. Pick a reel that shows a song name.`);
     }
     throw new IgError("That post has no Instagram song. Paste a reel that shows a song name under the username.");
+  }
+
+  /**
+   * The song on an audio page (instagram.com/reels/audio/<id>/). Reads the page's music info;
+   * if Instagram gives no playable file there, it takes the song from the first reel on the page.
+   */
+  async function getAudioPageSong(audioId) {
+    let data;
+    try {
+      data = await request('/api/v1/clips/music/', {
+        method: 'POST',
+        form: { audio_cluster_id: audioId, original_sound_audio_asset_id: audioId },
+      });
+    } catch (err) {
+      if (err.isAuth || err.isRateLimited) throw err;
+      throw new IgError(`Instagram didn't open that song page from the web (${err.message}). Open any reel that uses the song and paste that reel's link instead.`, { status: err.status, body: err.body });
+    }
+    const meta = data.metadata || {};
+    const track = normalizeTrack(meta.music_info?.music_asset_info);
+    if (track) return track;
+    if (meta.original_sound_info) {
+      const by = meta.original_sound_info.ig_artist?.username;
+      throw new IgError(`That page is an original sound${by ? ` by @${by}` : ''}, not a song from Instagram's music library. Pick a song page that shows a song name.`);
+    }
+    const reels = (data.items || []).map((x) => x.media || x).filter((m) => m && m.code);
+    for (const m of reels.slice(0, 3)) {
+      try {
+        return await getReelSong(m.code);
+      } catch {
+        /* try the next reel */
+      }
+    }
+    throw new IgError("Couldn't get a playable song from that page. Open a reel that uses the song and paste that reel's link instead.");
   }
 
   async function userFeedPage(userId, maxId) {
@@ -1023,6 +1068,7 @@
     getUser,
     getMedia,
     getReelSong,
+    getAudioPageSong,
     diagnoseMusicSearch,
     userFeedPage,
     userClipsPage,
