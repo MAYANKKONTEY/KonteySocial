@@ -1,4 +1,4 @@
-# Desktop Uploader for IG (Chrome extension) · v1.4.1
+# Desktop Uploader for IG (Chrome extension) · v1.5.0
 
 Post, schedule and grow on Instagram from desktop Chrome. **Free and open source (MIT).** No account, no server, no paid plan.
 
@@ -6,7 +6,7 @@ Post, schedule and grow on Instagram from desktop Chrome. **Free and open source
 
 | Section | What you can do |
 |---|---|
-| **Create** | Post photos, videos, carousels, reels and stories. Edit each one: crop, resize, rotate, adjust colour, trim. Tag people, @mention in captions and stories, and add music: Instagram songs (search, or take the song from any reel) or your own audio file. |
+| **Create** | Post photos, videos, carousels, reels and stories. Edit each one: crop, resize, rotate, adjust colour, trim. Tag people, @mention in captions and stories, and add music to **any** post — photo, video, carousel, reel or story: Instagram songs (search, or take the song from any reel) or your own audio file. |
 | **Reshare** | Put anyone's post or reel on your story with the app's send-button behaviour, credited and linked to the original. |
 | **Download** | Save posts, reels and story highlights from any profile you can see. You choose how many, which kind, and which ones. |
 | **Planner** | Schedule posts, save drafts, and see everything on a calendar. Set your favourite posting times. |
@@ -84,7 +84,10 @@ Then choose where the song starts (slider or **Highlight** buttons), press **▶
 Where it works:
 - **Reels, videos and stories:** the song is mixed into the video, and Instagram songs are also tagged as Instagram music.
 - **Photo post:** **“Turn the photo into a video so the song plays”** is ticked by default. The photo is posted as a short video (it keeps its shape) so the song really plays. Untick it to post a plain photo with the song attached as music info only (Instagram may ignore that).
-- **Carousels:** only an Instagram song as music info. No sound is mixed in, and your own audio isn't allowed.
+- **Carousels** (Instagram songs **and** your own audio): choose **“Mix the song into every slide”** (the default). Every slide becomes a short video with its part of the song: slide 1 plays the start, slide 2 continues, and so on, so swiping feels like one song. Set how long each photo slide plays (3–15 s). Video slides keep their length (up to 60 s) and you choose how loud their own sound is. If the song runs out, the next slide starts it again. Instagram songs are also tagged so the song name shows.
+  - **“Song name only”** keeps photos as photos and only attaches an Instagram song, like the app. Instagram may ignore it on the web.
+  - Rendering takes about as long as all slides together (10 photos × 6 s ≈ 1 minute). Keep the tab visible.
+- **If Instagram refuses the song tag** on a reel, video or mixed carousel, the post is sent again without the tag. The song still plays because it is part of the video, and the log says so. On a plain photo or a "song name only" carousel there would be no song, so it stops and tells you instead.
 - Reels with an **original sound** (no song name) can't be used. Pick a reel that shows a song name.
 
 ## Grow

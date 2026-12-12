@@ -206,6 +206,35 @@
     }
   }
 
+  /** A 400 that isn't login, rate limit or "still processing": the payload itself was refused. */
+  function isPayloadRefusal(err) {
+    return err instanceof IgError && err.status === 400 && !err.isTranscodePending && !err.isAuth && !err.isRateLimited;
+  }
+
+  /**
+   * Publishes with the song tag; if Instagram refuses the tag, retries once without it.
+   * mixed: the song is already in the video, so the post still has sound without the tag.
+   * Without mixed (photo/carousel "song name only"), there would be no song at all, so it stops and says why.
+   */
+  async function withMusicTagFallback(send, fields, musicKeys, { mixed, log }) {
+    const hasTag = musicKeys.some((k) => k in fields);
+    try {
+      return await send(fields);
+    } catch (err) {
+      if (!hasTag || !isPayloadRefusal(err)) throw err;
+      if (!mixed) {
+        throw new IgError(
+          `Instagram refused the song on this post (${err.message}). Turn the photo into a video, or for a carousel choose “Mix the song into every slide”, so the song is part of the video.`,
+          { status: err.status, body: err.body },
+        );
+      }
+      log?.(`Instagram refused the song name tag (${err.message}). Posting again without the tag — the song still plays because it is mixed into the video.`);
+      const plain = { ...fields };
+      for (const k of musicKeys) delete plain[k];
+      return send(plain);
+    }
+  }
+
   // ------------------------------------------------------------------ music
   // Field names follow what Instagram's mobile app sends; web support is unverified.
 
@@ -870,7 +899,7 @@
       ...locationFields(location),
     };
     if (music) form.music_params = await feedMusicParams(music);
-    const res = await request('/api/v1/media/configure/', { method: 'POST', form });
+    const res = await withMusicTagFallback((f) => request('/api/v1/media/configure/', { method: 'POST', form: f }), form, ['music_params'], { mixed: false, log });
     return toResult(res, 'p');
   }
 
@@ -887,14 +916,13 @@
       ...musicFields(music),
       ...locationFields(location),
     };
-    const res = await withTranscodeRetry(
-      () => request('/api/v1/media/configure_to_clips/?video=1', { method: 'POST', form }),
-      log,
-    );
+    const send = (f) => withTranscodeRetry(() => request('/api/v1/media/configure_to_clips/?video=1', { method: 'POST', form: f }), log);
+    // Reels always have the song mixed in, so a refused tag doesn't lose the sound.
+    const res = await withMusicTagFallback(send, form, ['music_params', 'clips_audio_metadata', 'audio_muted'], { mixed: true, log });
     return toResult(res, 'reel');
   }
 
-  async function publishCarousel(items, { caption, music, location, ...opts }, log) {
+  async function publishCarousel(items, { caption, music, musicMixed = false, location, ...opts }, log) {
     const children = [];
     for (const [i, item] of items.entries()) {
       log(`Uploading item ${i + 1} of ${items.length}…`);
@@ -914,15 +942,17 @@
     };
     if (music) fields.music_params = JSON.stringify(await feedMusicParams(music));
 
-    const res = await withTranscodeRetry(async () => {
-      try {
-        return await request('/api/v1/media/configure_sidecar/', { method: 'POST', json: fields });
-      } catch (err) {
-        // Some rollouts expect a form body instead of JSON.
-        if (err.status !== 400 || err.isTranscodePending) throw err;
-        return request('/api/v1/media/configure_sidecar/', { method: 'POST', form: fields });
-      }
-    }, log);
+    const send = (f) =>
+      withTranscodeRetry(async () => {
+        try {
+          return await request('/api/v1/media/configure_sidecar/', { method: 'POST', json: f });
+        } catch (err) {
+          // Some rollouts expect a form body instead of JSON.
+          if (err.status !== 400 || err.isTranscodePending) throw err;
+          return request('/api/v1/media/configure_sidecar/', { method: 'POST', form: f });
+        }
+      }, log);
+    const res = await withMusicTagFallback(send, fields, ['music_params'], { mixed: musicMixed, log });
     return toResult(res, 'p');
   }
 

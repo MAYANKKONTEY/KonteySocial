@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Desktop Uploader for IG",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Post, schedule and grow on Instagram from desktop: music, planner, view predictions, viral radar and a reel analyzer.",
   "minimum_chrome_version": "126",
   "icons": {

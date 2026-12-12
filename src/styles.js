@@ -23,6 +23,7 @@
         --sunset: linear-gradient(165deg, #6f4518 0%, #583101 60%, #3e2302 100%); --sunset-fg: #ffedd8;
       }
     }
+    .root { accent-color: var(--accent); }
     [hidden] { display: none !important; }
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
@@ -104,6 +105,11 @@
     input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
     .check { display: flex; align-items: center; gap: 8px; }
     .check input { width: 16px; height: 16px; }
+    .carousel-music { margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); gap: 10px; }
+    .carousel-music legend { padding: 0 6px; }
+    .carousel-music .check { align-items: flex-start; font-size: 13px; line-height: 1.4; }
+    .carousel-music .check input { margin-top: 2px; flex: none; }
+    .carousel-music .check:has(input:disabled) { opacity: .55; }
     details summary { cursor: pointer; font-weight: 600; }
     details .check { margin-top: 8px; }
 

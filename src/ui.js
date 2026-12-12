@@ -22,6 +22,7 @@
   const CAROUSEL_MAX = 20;
   const STORY_VIDEO_MAX_SEC = 60;
   const DEFAULT_CLIP_MS = 15000;
+  const CAROUSEL_VIDEO_MAX_SEC = 60; // Instagram's limit for one video inside a carousel
   const DOWNLOAD_MAX = 1000;
   const PAGE_DELAY_MS = 1200;
 
@@ -45,6 +46,8 @@
     tracks: [],
     musicSource: 'ig', // 'ig' (Instagram music) | 'own' (an audio file from the computer)
     photoAsVideo: true, // photo post + song → publish as a video so the song really plays
+    carouselMusic: 'mix', // 'mix': the song is mixed into every slide (photos become short videos) | 'tag': Instagram song name only
+    slideSeconds: 6, // how long each photo slide plays when the song is mixed in
     originalVolume: 0,
     videoTags: [], // people tagged on reels / video posts
     location: null, // {id, name, address, lat, lng, ...}
@@ -143,6 +146,29 @@
         h('div', { class: 'row' }, h('input', { type: 'range', min: '3', max: '60', step: '1', value: '15', ref: 'seconds', 'aria-label': 'Photo video length in seconds' })),
       ),
       h('label', { class: 'check', ref: 'photoVideoField' }, h('input', { type: 'checkbox', ref: 'photoAsVideo', checked: true }), 'Turn the photo into a video so the song plays (recommended)'),
+      h(
+        'fieldset',
+        { class: 'field carousel-music', ref: 'carouselMusicField' },
+        h('legend', { class: 'label' }, 'How the song plays in the carousel'),
+        h(
+          'label',
+          { class: 'check' },
+          h('input', { type: 'radio', name: 'igdu-carousel-music', value: 'mix', ref: 'cmMix', checked: true }),
+          h('span', {}, h('b', {}, 'Mix the song into every slide'), ' (recommended). Works with Instagram songs and your own audio. Photos become short video slides, and each slide plays the next part of the song.'),
+        ),
+        h(
+          'label',
+          { class: 'check' },
+          h('input', { type: 'radio', name: 'igdu-carousel-music', value: 'tag', ref: 'cmTag' }),
+          h('span', {}, h('b', {}, 'Song name only'), '. Photos stay photos and Instagram adds the song, like the app. Instagram songs only; Instagram may ignore it on the web.'),
+        ),
+        h(
+          'div',
+          { ref: 'slideField' },
+          h('span', { class: 'label' }, 'Each photo slide plays for', h('span', { class: 'count', ref: 'slideLabel' }, '6 s')),
+          h('div', { class: 'row' }, h('input', { type: 'range', min: '3', max: '15', step: '1', value: '6', ref: 'slideSeconds', 'aria-label': 'Seconds per photo slide' })),
+        ),
+      ),
       h('label', { class: 'check', ref: 'feedField' }, h('input', { type: 'checkbox', ref: 'shareToFeed', checked: true }), 'Also show the reel in your feed'),
       h(
         'details',
@@ -783,6 +809,17 @@
     state.photoAsVideo = $.photoAsVideo.checked;
     render();
   });
+  for (const radio of [$.cmMix, $.cmTag]) {
+    radio.addEventListener('change', () => {
+      if (radio.checked) state.carouselMusic = radio.value;
+      render();
+    });
+  }
+  $.slideSeconds.addEventListener('input', () => {
+    state.slideSeconds = Number($.slideSeconds.value);
+    $.slideLabel.textContent = `${state.slideSeconds} s`;
+    renderMusic();
+  });
   $.hideLikes.addEventListener('change', () => (state.hideLikes = $.hideLikes.checked));
   $.disableComments.addEventListener('change', () => (state.disableComments = $.disableComments.checked));
 
@@ -1059,14 +1096,34 @@
       return (b - a) * 1000;
     }
     if (needsPhotoVideo()) return state.photoSeconds * 1000;
+    // Slides that don't fit restart the song, so only the first slide limits where it can start.
+    if (carouselMixes()) return (slidePlan()[0]?.sec || state.slideSeconds) * 1000;
     return DEFAULT_CLIP_MS;
+  }
+
+  /** Carousel + song + "mix" mode: every slide is rendered as a video with its part of the song. */
+  function carouselMixes() {
+    return state.tab === 'carousel' && Boolean(state.music) && state.carouselMusic === 'mix';
+  }
+
+  /** Length of each carousel slide in seconds, in order (photos: slideSeconds; videos: trimmed, ≤ 60 s). */
+  function slidePlan() {
+    return state.items.map((item) => {
+      if (item.kind === 'image' || !item.meta) return { item, sec: state.slideSeconds };
+      const [a, b] = media.trimRange(item.edits, item.meta.durationMs / 1000);
+      return { item, sec: Math.min(b - a, CAROUSEL_VIDEO_MAX_SEC) };
+    });
   }
 
   function renderMusic() {
     const tab = state.tab;
     const first = state.items[0];
     const own = state.music?.track.own;
-    if (tab === 'carousel') $.musicNote.textContent = 'Carousels can only carry an Instagram song as music info (no sound is mixed in). Instagram may ignore it.';
+    if (tab === 'carousel') {
+      $.musicNote.textContent = carouselMixes() || (!state.music && state.carouselMusic === 'mix')
+        ? 'The song is mixed into every slide, so it really plays. Rendering runs in real time (about the total slide length).'
+        : 'Only the Instagram song name is attached. No sound is mixed in, and Instagram may ignore it on the web.';
+    }
     else if (tab === 'post' && first?.kind === 'image' && !state.photoAsVideo)
       $.musicNote.textContent = 'The song is attached as Instagram music info only. If it doesn’t show, tick “Turn the photo into a video”.';
     else $.musicNote.textContent = own ? 'Your song is mixed into the video. Rendering runs in real time.' : 'The song is mixed into the video and tagged as Instagram music. Rendering runs in real time.';
@@ -1092,7 +1149,7 @@
         h('button', { type: 'button', class: 'pill', onclick: () => ((music.startMs = ms), renderMusic()) }, `Highlight ${i + 1} (${fmtTime(ms)})`),
       ),
     );
-    $.volumeField.hidden = !(state.items.some((it) => it.kind === 'video') && tab !== 'carousel');
+    $.volumeField.hidden = !(state.items.some((it) => it.kind === 'video') && (tab !== 'carousel' || carouselMixes()));
     $.volume.value = String(Math.round(state.originalVolume * 100));
     $.volumeLabel.textContent = `${Math.round(state.originalVolume * 100)}%`;
   }
@@ -1156,6 +1213,13 @@
     $.photoVideoField.hidden = !(state.tab === 'post' && state.items[0]?.kind === 'image' && state.music);
     $.fillField.hidden = !state.items.some((it) => it.kind === 'image');
     $.secondsField.hidden = !needsPhotoVideo();
+    $.carouselMusicField.hidden = !(state.tab === 'carousel' && state.music);
+    const own = Boolean(state.music?.track.own);
+    if (own && state.carouselMusic === 'tag') state.carouselMusic = 'mix'; // own audio can only be mixed in
+    $.cmTag.disabled = own;
+    $.cmMix.checked = state.carouselMusic === 'mix';
+    $.cmTag.checked = state.carouselMusic === 'tag';
+    $.slideField.hidden = !(carouselMixes() && state.items.some((it) => it.kind === 'image'));
     $.locationField.hidden = state.tab === 'story' || !state.items.length;
     $.linkField.hidden = state.tab !== 'story';
     if (!state.busy) $.publish.textContent = cfg.action;
@@ -1206,10 +1270,11 @@
         if (b - a > STORY_VIDEO_MAX_SEC + 0.5) return `Stories take videos up to ${STORY_VIDEO_MAX_SEC} s. This one is ${fmtTime((b - a) * 1000)}: use ✎ Edit → Trim.`;
       }
     }
-    if (state.music?.track.own && (tab === 'carousel' || (tab === 'post' && items[0].kind === 'image' && !state.photoAsVideo))) {
-      return tab === 'carousel'
-        ? 'Your own audio can’t be added to a carousel. Use an Instagram song, or post a reel instead.'
-        : 'Your own audio needs “Turn the photo into a video” ticked.';
+    if (state.music?.track.own && tab === 'carousel' && state.carouselMusic !== 'mix') {
+      return 'Your own audio needs “Mix the song into every slide”.';
+    }
+    if (state.music?.track.own && tab === 'post' && items[0].kind === 'image' && !state.photoAsVideo) {
+      return 'Your own audio needs “Turn the photo into a video” ticked.';
     }
     const mayRender = items.some((it) => it.kind === 'video') || state.music || needsPhotoVideo();
     if (mayRender && !media.canRenderMp4() && (state.music || needsPhotoVideo() || items.some((it) => it.kind === 'video' && !media.isNeutralEdits(it.edits)))) {
@@ -1249,7 +1314,7 @@
     return out;
   }
 
-  async function buildVideoRaw(item, { target, aspect, useMusic, mentions = [], links = [] }, audioCtx) {
+  async function buildVideoRaw(item, { target, aspect, useMusic, mentions = [], links = [], song = null, photoSec = null, maxSec }, audioCtx) {
     const L = createLog;
     const selected = useMusic ? state.music : null;
     const isImage = item.kind === 'image';
@@ -1261,15 +1326,17 @@
 
     let buffer = null;
     let startSec = 0;
-    if (selected) {
+    if (song) {
+      ({ buffer, startSec } = song); // carousel slides share one decoded song
+    } else if (selected) {
       L.log('Downloading the song…');
       buffer = await loadTrackBuffer(selected.track, audioCtx);
       startSec = Math.min(selected.startMs / 1000, Math.max(0, buffer.duration - 1));
     }
 
-    let durationSec = isImage ? state.photoSeconds : null;
-    if (isImage && buffer) durationSec = Math.min(durationSec, buffer.duration - startSec);
-    const maxDurationSec = target === 'story' ? STORY_VIDEO_MAX_SEC : undefined;
+    let durationSec = isImage ? photoSec ?? state.photoSeconds : null;
+    if (isImage && buffer && !song) durationSec = Math.min(durationSec, buffer.duration - startSec);
+    const maxDurationSec = maxSec ?? (target === 'story' ? STORY_VIDEO_MAX_SEC : undefined);
     const length = isImage ? durationSec : (([a, b]) => b - a)(media.trimRange(item.edits, item.meta.durationMs / 1000));
 
     const { width, height } = media.sizeForAspect(frame);
@@ -1347,6 +1414,32 @@
         items: [upload],
         options: { ...opts, shareToFeed: tab === 'post' || state.shareToFeed, music, people: state.videoTags },
       };
+    }
+
+    if (tab === 'carousel' && carouselMixes()) {
+      const aspect = carouselAspect();
+      log('Downloading the song…');
+      const buffer = await loadTrackBuffer(state.music.track, audioCtx);
+      const songStart = Math.min(state.music.startMs / 1000, Math.max(0, buffer.duration - 1));
+      const prepared = [];
+      let pos = songStart;
+      let totalSec = 0;
+      for (const [i, { item, sec }] of slidePlan().entries()) {
+        // Each slide continues the song; a slide that wouldn't fit in what's left starts the song again (no silent gap).
+        if (pos > songStart && pos + sec > buffer.duration) pos = songStart;
+        log(`Slide ${i + 1} of ${items.length}: rendering ${Math.ceil(sec)} s with the song from ${fmtTime(pos * 1000)}…`);
+        const built = await buildVideo(
+          item,
+          { target: 'feed', aspect, useMusic: true, song: { buffer, startSec: pos }, photoSec: sec, maxSec: CAROUSEL_VIDEO_MAX_SEC },
+          audioCtx,
+        );
+        prepared.push(built.upload);
+        pos += sec;
+        totalSec += sec;
+      }
+      // An Instagram song is also tagged, so the song name shows. If Instagram refuses the tag, the post goes out without it.
+      const tag = state.music.track.own ? null : { ...photoMusic(), overlapMs: Math.max(1000, Math.min(totalSec, buffer.duration - songStart) * 1000), originalVolume: state.originalVolume };
+      return { type: 'carousel', items: prepared, options: { ...opts, music: tag, musicMixed: true } };
     }
 
     if (tab === 'carousel') {
@@ -1527,6 +1620,8 @@
       music: state.music,
       musicSource: state.musicSource,
       photoAsVideo: state.photoAsVideo,
+      carouselMusic: state.carouselMusic,
+      slideSeconds: state.slideSeconds,
       originalVolume: state.originalVolume,
       videoTags: state.videoTags,
       location: state.location,
@@ -1653,6 +1748,10 @@
     state.musicSource = d.musicSource || (d.music?.track.own ? 'own' : 'ig');
     state.photoAsVideo = d.photoAsVideo ?? true;
     $.photoAsVideo.checked = state.photoAsVideo;
+    state.carouselMusic = d.carouselMusic === 'tag' ? 'tag' : 'mix';
+    state.slideSeconds = d.slideSeconds || 6;
+    $.slideSeconds.value = String(state.slideSeconds);
+    $.slideLabel.textContent = `${state.slideSeconds} s`;
     state.originalVolume = d.originalVolume;
     state.videoTags = d.videoTags || [];
     state.location = d.location || null;

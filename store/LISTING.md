@@ -21,6 +21,7 @@ Post to Instagram from your computer the way you do on your phone, then see what
 CREATE
 • Photos, videos, carousels (up to 20), reels and stories
 • Instagram music: search a song, or take the song from any reel
+• Music on every kind of post, including carousels: Instagram songs or your own audio file, mixed into every slide so it really plays
 • Crop, rotate, adjust colour, trim video, pick a cover
 • Tag people, @mention in captions and stories, add a link sticker
 • Hashtag search with post counts, saved hashtag sets, locations
