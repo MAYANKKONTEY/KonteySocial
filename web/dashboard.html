@@ -1,0 +1,1327 @@
+<title>Growth dashboard</title>
+<meta name="claude:search" content="A private dashboard for Instagram creators that reads the data file exported by the free KonteySocial Chrome extension. Upload the file to see followers over time, view predictions checked against real results, a viral radar of outlier reels and reel breakdowns. Warm desert-at-sunset look: an orange-to-yellow sunset band with tall hand-drawn headings over cream cards, brown text and clean charts and tables. Also called a creator analytics page or reel performance tracker.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preload" href="fonts/amatic-sc-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE work: a creator's numbers, calm and warm, read at a glance
+   IDEA desert at sunset: a sunset-gradient band with the finding, cream sand below, brown ink
+   PICTURE predictions vs real, one column per post, range bar + real dot on a log scale
+   COLOUR cream #FFEDD8 ground, brown ink #583101, sunset band #FF7B00 -> #FFD000; night #241502
+   TYPE Amatic SC 700 (bundled, OFL) for headings only; system sans for text and numbers
+   LAYOUT band across the top (finding, actions, figures); cards full width beneath; phone stacks */
+@font-face {
+  font-family: "IGDU Boho";
+  src: url("fonts/amatic-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --bg: #ffedd8;
+  --ink: #3d2200;
+  --head-ink: #583101;
+  --muted: #7a4e24;
+  --band: linear-gradient(165deg, #ff7b00 0%, #ffa200 55%, #ffd000 100%);
+  --band-ink: #2b1600;
+  --band-tile: rgba(255, 248, 238, .62);
+  --surface: #fff8ee;
+  --line: #ebcfaf;
+  --grid: #f5e2cc;
+  --accent: #583101;
+  --accent-ink: #ffedd8;
+  --series-1: #7e4300;
+  --series-2: #f57f00;
+  --strip: linear-gradient(90deg, #ffedd8 0 10%, #f3d5b5 0 20%, #e7bc91 0 30%, #d4a276 0 40%, #bc8a5f 0 50%, #a47148 0 60%, #8b5e34 0 70%, #6f4518 0 80%, #603808 0 90%, #583101 0);
+  --head: "IGDU Boho", "Amatic SC", "Arial Narrow", sans-serif;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #241502;
+    --ink: #ffedd8;
+    --head-ink: #ffedd8;
+    --muted: #d4a276;
+    --band: linear-gradient(165deg, #6f4518 0%, #583101 60%, #3e2302 100%);
+    --band-ink: #ffedd8;
+    --band-tile: rgba(255, 237, 216, .08);
+    --surface: #33200a;
+    --line: #5a3a16;
+    --grid: #43290c;
+    --accent: #ffa200;
+    --accent-ink: #241502;
+    --series-1: #a0602a;
+    --series-2: #eb7600;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #241502;
+  --ink: #ffedd8;
+  --head-ink: #ffedd8;
+  --muted: #d4a276;
+  --band: linear-gradient(165deg, #6f4518 0%, #583101 60%, #3e2302 100%);
+  --band-ink: #ffedd8;
+  --band-tile: rgba(255, 237, 216, .08);
+  --surface: #33200a;
+  --line: #5a3a16;
+  --grid: #43290c;
+  --accent: #ffa200;
+  --accent-ink: #241502;
+  --series-1: #a0602a;
+  --series-2: #eb7600;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font); overflow-x: clip; }
+a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 2px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); box-sizing: content-box; }
+@media (max-width: 1100px) { .wrap { box-sizing: border-box; } }
+.band { background: var(--band); color: var(--band-ink); padding-block: clamp(24px, 4vw, 44px); position: relative; }
+.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--strip); }
+.top-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+h1 { margin: 0; font: 700 clamp(40px, 6vw, 66px)/.98 var(--head); letter-spacing: .01em; max-width: 16em; text-wrap: balance; }
+h2 { margin: 0; font: 700 31px/1 var(--head); letter-spacing: .02em; color: var(--head-ink); }
+.sub { margin: 8px 0 0; font-size: 14px; }
+.muted { color: var(--muted); font-size: 13.5px; margin: 0; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 14px var(--font); border: 1px solid color-mix(in srgb, var(--band-ink) 25%, transparent); background: var(--band-tile); color: var(--band-ink); border-radius: 999px; padding: 9px 16px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: color-mix(in srgb, var(--band-tile) 60%, #fff); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 85%, #000); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.content .btn { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.btn:focus-visible, a:focus-visible, summary:focus-visible, label.btn:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 10px; }
+.tile { background: var(--band-tile); border-radius: 999px 999px 18px 18px / 40px 40px 18px 18px; padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 2px; }
+.tile-label { font-size: 13px; }
+.tile-value { font: 700 26px/1.15 var(--font); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile .muted { color: inherit; opacity: .78; }
+.content { display: flex; flex-direction: column; gap: 14px; padding-block: 20px 48px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.card .tiles .tile { background: var(--grid); }
+.card .tile-value { font: 600 14px/1.4 var(--font); }
+.chart { position: relative; overflow: hidden; }
+.chart svg { display: block; max-width: 100%; height: auto; touch-action: pan-y; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { fill: var(--muted); font: 12px var(--font); font-variant-numeric: tabular-nums; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.line.s1 { stroke: var(--series-1); }
+.crosshair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.hover-dot { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+.hit { fill: transparent; }
+.range { stroke: var(--series-1); stroke-width: 6; stroke-linecap: round; opacity: .5; }
+.pred { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+.real { fill: var(--series-2); stroke: var(--surface); stroke-width: 2; }
+.real.miss { stroke: var(--ink); stroke-width: 1.5; }
+.pmark { transition: opacity .12s; }
+.pmark.dim { opacity: .3; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; z-index: 2; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.range-key { background: var(--series-1); }
+.real-key { background: var(--series-2); }
+.hbars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hbars li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 56px; gap: 10px; align-items: center; font-size: 14px; }
+.hb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-track { height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; }
+.hb-fill { display: block; height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.hb-value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td:last-child { white-space: normal; min-width: 12em; max-width: 320px; overflow-wrap: anywhere; }
+summary { cursor: pointer; color: var(--muted); font-size: 13.5px; }
+.foot-note { text-align: center; }
+@media (max-width: 600px) {
+  .hbars li { grid-template-columns: minmax(0, 1fr) 52px; }
+  .hb-track { grid-column: 1 / -1; grid-row: 2; }
+  table { font-size: 13px; }
+  th, td { padding: 6px 5px; }
+  .top-row { align-items: flex-start; }
+}
+
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.steps { margin: 18px 0; padding-left: 22px; display: grid; gap: 6px; max-width: 46em; font-size: 15.5px; }
+.action-col { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.top h1 + .sub { margin-top: 10px; }
+.status:empty { display: none; }
+
+</style>
+<div id="root"></div>
+<script>
+/*
+ * Growth core: pure functions shared by the panel (content script), the extension dashboard
+ * and the online dashboard. No DOM, no network, no chrome.* calls.
+ *
+ * - View predictor: a small, explainable model trained on YOUR past posts, with a backtest,
+ *   automatic tuning, and a feedback loop that retunes itself when predictions miss.
+ * - Outlier score (vidIQ-style): views divided by the account's usual (median) views.
+ * - Caption + storytelling checks for the Reel Analyzer.
+ */
+(() => {
+  'use strict';
+
+  const IGDU = (globalThis.IGDU = globalThis.IGDU || {});
+
+  const DAY = 864e5;
+  const Z80 = 1.2816; // 80% interval
+  const MIN_POSTS = 5;
+  const MAX_BIAS = 1.5;
+  const FEED_SCHEMA = 'igdu-feed';
+  const FEED_VERSION = 1;
+
+  /** Which number we predict. Instagram only shows view counts for reels/videos on the web. */
+  const FAMILY = { reel: 'views', video: 'views', photo: 'likes', carousel: 'likes' };
+  const FAMILY_LABEL = { views: 'views', likes: 'likes' };
+
+  const GRID = {
+    halfLife: [14, 30, 60, 120, 365],
+    k: [2, 5, 10],
+    effects: [[], ['hour', 'day'], ['hour', 'day', 'len']],
+  };
+  const DEFAULT_PARAMS = { halfLife: 60, k: 5, effects: ['hour', 'day'] };
+
+  // ------------------------------------------------------------ helpers
+
+  const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
+  const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+  function median(xs) {
+    const s = xs.filter(isNum).sort((a, b) => a - b);
+    if (!s.length) return null;
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  /** The number a post is judged by: views for reels/videos, likes for photos/carousels. */
+  function metricOf(post) {
+    const fam = FAMILY[post.kind];
+    if (fam === 'views') return isNum(post.plays) ? post.plays : null;
+    if (fam === 'likes') return isNum(post.likes) ? post.likes : null;
+    return null;
+  }
+
+  function lenBucket(sec) {
+    if (!isNum(sec) || sec <= 0) return 'na';
+    if (sec <= 15) return 's15';
+    if (sec <= 30) return 's30';
+    if (sec <= 60) return 's60';
+    return 'long';
+  }
+
+  /** Feature keys for one post (or a planned post). */
+  function keysOf(x) {
+    const d = new Date(x.t);
+    return {
+      hour: String(Math.floor(d.getHours() / 4)),
+      day: String(d.getDay()),
+      len: lenBucket(x.dur),
+      type: x.kind,
+    };
+  }
+
+  // ------------------------------------------------------------ model
+
+  /** Training rows of one family, oldest first. */
+  function rowsOf(posts, fam) {
+    return (posts || [])
+      .filter((p) => FAMILY[p.kind] === fam && isNum(p.t) && metricOf(p) != null)
+      .map((p) => ({ t: p.t, kind: p.kind, dur: p.dur, y: Math.log1p(metricOf(p)) }))
+      .sort((a, b) => a.t - b.t);
+  }
+
+  /**
+   * Fits: time-decayed baseline + shrunken effects (hour block, weekday, length, type).
+   * Shrinkage k pulls small groups toward 0 so one lucky Tuesday doesn't become a rule.
+   */
+  function fit(rows, params, now) {
+    const w = rows.map((r) => 0.5 ** (Math.max(0, now - r.t) / (params.halfLife * DAY)));
+    const sw = w.reduce((a, b) => a + b, 0);
+    if (!rows.length || sw <= 0) return null;
+    const base = rows.reduce((a, r, i) => a + w[i] * r.y, 0) / sw;
+    const effects = {};
+    const resid = rows.map((r) => r.y - base);
+    const names = [...params.effects, ...(rows.some((r) => r.kind !== rows[0].kind) ? ['type'] : [])];
+    for (const name of names) {
+      const acc = {};
+      rows.forEach((r, i) => {
+        const key = keysOf(r)[name];
+        acc[key] = acc[key] || { s: 0, w: 0 };
+        acc[key].s += w[i] * resid[i];
+        acc[key].w += w[i];
+      });
+      const eff = {};
+      for (const [key, a] of Object.entries(acc)) eff[key] = a.s / (a.w + params.k);
+      effects[name] = eff;
+      rows.forEach((r, i) => (resid[i] -= eff[keysOf(r)[name]] || 0));
+    }
+    return { base, effects, n: rows.length };
+  }
+
+  function predictLog(model, x) {
+    const keys = keysOf(x);
+    let y = model.base;
+    for (const [name, eff] of Object.entries(model.effects)) y += eff[keys[name]] || 0;
+    return y;
+  }
+
+  /**
+   * Rolling-origin backtest: predict each post using only the posts before it.
+   * Recent errors count more (60-day half-life), so a change in what works now wins.
+   */
+  function backtest(rows, params) {
+    const errs = [];
+    for (let i = MIN_POSTS; i < rows.length; i++) {
+      const m = fit(rows.slice(0, i), params, rows[i].t);
+      if (m) errs.push({ e: rows[i].y - predictLog(m, rows[i]), t: rows[i].t });
+    }
+    if (!errs.length) return { n: 0, mae: null, bias: null, sd: null };
+    const last = errs[errs.length - 1].t;
+    const w = errs.map((x) => 0.5 ** ((last - x.t) / (60 * DAY)));
+    const sw = w.reduce((a, b) => a + b, 0);
+    const wmean = (f) => errs.reduce((a, x, i) => a + w[i] * f(x.e), 0) / sw;
+    const bias = wmean((e) => e);
+    const spread = errs.length > 1 ? Math.sqrt(wmean((e) => (e - bias) ** 2) * (errs.length / (errs.length - 1))) : Math.abs(errs[0].e);
+    return { n: errs.length, mae: wmean(Math.abs), bias, sd: spread };
+  }
+
+  /** Grid search over half-life, shrinkage and which effects to use. Simpler wins ties. */
+  function tune(rows) {
+    let best = null;
+    for (const effects of GRID.effects) {
+      for (const halfLife of GRID.halfLife) {
+        for (const k of GRID.k) {
+          const params = { halfLife, k, effects };
+          const bt = backtest(rows, params);
+          if (bt.mae == null) continue;
+          const score = bt.mae + 0.01 * effects.length; // tiny penalty for complexity
+          if (!best || score < best.score - 1e-9) best = { params, bt, score };
+        }
+      }
+    }
+    return best || { params: { ...DEFAULT_PARAMS }, bt: backtest(rows, DEFAULT_PARAMS), score: null };
+  }
+
+  function emptyModel() {
+    return { version: 1, fams: {}, changelog: [] };
+  }
+
+  function famState(model, fam) {
+    model.fams[fam] = model.fams[fam] || {
+      params: { ...DEFAULT_PARAMS },
+      backtest: { n: 0, mae: null, bias: null, sd: null },
+      bias: 0,
+      live: [],
+      window: [],
+      tunedAt: null,
+      tunedOnN: 0,
+    };
+    return model.fams[fam];
+  }
+
+  function describeParams(p) {
+    const eff = p.effects.length ? p.effects.map((e) => ({ hour: 'time of day', day: 'weekday', len: 'video length' })[e]).join(', ') : 'no timing effects';
+    return `memory ${p.halfLife} days, ${eff}, caution ${p.k}`;
+  }
+
+  /**
+   * Retunes one family and writes a changelog entry. reason: 'first' | 'routine' | 'misses'.
+   * Returns the entry (or null when there isn't enough data).
+   */
+  function retune(model, posts, fam, reason, now = Date.now(), detail = '') {
+    const rows = rowsOf(posts, fam);
+    if (rows.length < MIN_POSTS + 2) return null;
+    const st = famState(model, fam);
+    const before = { params: st.params, mae: st.backtest.mae };
+    const best = tune(rows);
+    st.params = best.params;
+    st.backtest = best.bt;
+    st.tunedAt = now;
+    st.tunedOnN = rows.length;
+    st.window = []; // judge the new settings only on predictions made after this point
+    if (reason === 'misses') st.bias = 0; // the new fit already includes the posts that missed
+    model.version += 1;
+    const entry = {
+      at: now,
+      version: model.version,
+      fam,
+      reason,
+      detail,
+      from: before.params ? describeParams(before.params) : null,
+      to: describeParams(best.params),
+      maeBefore: before.mae,
+      maeAfter: best.bt.mae,
+      n: rows.length,
+    };
+    model.changelog.unshift(entry);
+    model.changelog.length = Math.min(model.changelog.length, 50);
+    return entry;
+  }
+
+  /**
+   * Predicts the main number for a planned post.
+   * input: {kind, t (ms), dur (s)?}. Returns {ok, fam, value, low, high, ...} or {ok:false, reason}.
+   */
+  function predict(feed, input) {
+    const fam = FAMILY[input.kind];
+    if (!fam) return { ok: false, reason: 'Stories have no public view count on the web, so there is nothing to predict.' };
+    const rows = rowsOf(feed?.posts, fam);
+    if (rows.length < MIN_POSTS) {
+      return { ok: false, fam, reason: `Needs at least ${MIN_POSTS} of your past ${fam === 'views' ? 'reels' : 'photo posts'} with visible counts (has ${rows.length}). Sync in Grow → Predict.` };
+    }
+    const model = feed.model || emptyModel();
+    const st = model.fams[fam] || { params: DEFAULT_PARAMS, backtest: {}, bias: 0 };
+    const now = isNum(input.t) ? input.t : Date.now();
+    const m = fit(rows, st.params, now);
+    const yhat = predictLog(m, { t: now, kind: input.kind, dur: input.dur }) + (st.bias || 0);
+    const spread = Math.max(0.25, st.backtest?.sd ?? 0.9);
+    const toCount = (y) => Math.max(0, Math.round(Math.expm1(y)));
+    const confidence = rows.length >= 20 && spread < 0.6 ? 'good' : rows.length >= 10 && spread < 1 ? 'fair' : 'low';
+    return {
+      ok: true,
+      fam,
+      label: FAMILY_LABEL[fam],
+      yhat,
+      sd: spread,
+      value: toCount(yhat),
+      low: toCount(yhat - Z80 * spread),
+      high: toCount(yhat + Z80 * spread),
+      n: rows.length,
+      confidence,
+      modelVersion: model.version,
+    };
+  }
+
+  /**
+   * Feedback loop. Called when a predicted post has its real number (48 h after posting).
+   * 1. Logs the error.  2. Nudges a bias correction.  3. If 2 of the last 5 predictions fell
+   * outside their range, or the live error is far worse than the backtest, retunes the model.
+   * Returns {pred, retuned: entry|null}.
+   */
+  function resolvePrediction(feed, pred, actual, now = Date.now()) {
+    feed.model = feed.model || emptyModel();
+    const st = famState(feed.model, pred.fam);
+    const err = Math.log1p(actual) - pred.yhat;
+    const inside = actual >= pred.low && actual <= pred.high;
+    Object.assign(pred, { status: 'resolved', actual, err, inside, resolvedAt: now });
+    st.live.unshift({ at: now, err, inside });
+    st.live.length = Math.min(st.live.length, 20);
+    st.window = [{ err, inside }, ...(st.window || [])].slice(0, 5);
+    st.bias = Math.max(-MAX_BIAS, Math.min(MAX_BIAS, (st.bias || 0) + 0.3 * err));
+
+    const recent = st.window;
+    const misses = recent.filter((x) => !x.inside).length;
+    const liveMae = mean(recent.map((x) => Math.abs(x.err)));
+    const btMae = st.backtest?.mae;
+    let retuned = null;
+    if (recent.length >= 3 && (misses >= 2 || (btMae && liveMae > 1.5 * btMae))) {
+      const why = misses >= 2 ? `${misses} of the last ${recent.length} predictions were outside their range` : `recent misses (×${Math.exp(liveMae).toFixed(1)}) were much bigger than in testing (×${Math.exp(btMae).toFixed(1)})`;
+      retuned = retune(feed.model, feed.posts, pred.fam, 'misses', now, why);
+    }
+    return { pred, retuned };
+  }
+
+  /** Routine upkeep after a sync: first fit, or refit when 5+ new posts arrived. */
+  function maintain(feed, now = Date.now()) {
+    feed.model = feed.model || emptyModel();
+    const out = [];
+    for (const fam of ['views', 'likes']) {
+      const n = rowsOf(feed.posts, fam).length;
+      const st = feed.model.fams[fam];
+      if (!st?.tunedAt && n >= MIN_POSTS + 2) {
+        const e = retune(feed.model, feed.posts, fam, 'first', now, `${n} posts`);
+        if (e) out.push(e);
+      } else if (st?.tunedAt && n - st.tunedOnN >= 5) {
+        const e = retune(feed.model, feed.posts, fam, 'routine', now, `${n - st.tunedOnN} new posts`);
+        if (e) out.push(e);
+      }
+    }
+    return out;
+  }
+
+  /** "Usually within 1.8× of the real number" from a log-error. */
+  const timesFromLogErr = (e) => (isNum(e) ? Math.exp(Math.abs(e)) : null);
+
+  function accuracy(feed, fam) {
+    const st = feed?.model?.fams?.[fam];
+    const resolved = (feed?.predictions || []).filter((p) => p.fam === fam && p.status === 'resolved');
+    return {
+      tested: st?.backtest?.n || 0,
+      testedTimes: timesFromLogErr(st?.backtest?.mae),
+      live: resolved.length,
+      liveTimes: resolved.length ? timesFromLogErr(mean(resolved.map((p) => Math.abs(p.err)))) : null,
+      inRange: resolved.length ? resolved.filter((p) => p.inside).length / resolved.length : null,
+      params: st?.params || null,
+      bias: st?.bias || 0,
+    };
+  }
+
+  // ------------------------------------------------------------ outliers
+
+  /**
+   * vidIQ-style outlier score: views ÷ the account's usual (median) views, plus views/hour.
+   * items: [{plays, t, ...}] from ONE account.
+   */
+  function outliers(items, now = Date.now()) {
+    const usual = median(items.map((m) => m.plays));
+    return {
+      usual,
+      items: items.map((m) => ({
+        ...m,
+        outlier: usual && isNum(m.plays) ? m.plays / usual : null,
+        perHour: isNum(m.plays) && isNum(m.t) ? m.plays / Math.max(1, (now - m.t) / 3600e3) : null,
+      })),
+    };
+  }
+
+  // ------------------------------------------------------------ captions & story
+
+  const CTA_RE = /\b(comment|save|share|follow|link in bio|dm me|tag (a|your)|send this|subscribe)\b/i;
+  const CURIOSITY_RE = /\b(how|why|what|secret|mistake|nobody|stop|never|before|after|truth|actually|wait|this is)\b|\?|\d/i;
+
+  function captionStats(caption) {
+    const text = String(caption || '');
+    const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const hook = lines[0] || '';
+    const hashtags = (text.match(/(^|\s)#[\p{L}\p{N}_]+/gu) || []).length;
+    const mentions = (text.match(/(^|\s)@[\w.]+/g) || []).length;
+    const words = text.replace(/[#@][\p{L}\p{N}_.]+/gu, '').split(/\s+/).filter(Boolean).length;
+    const emojis = (text.match(/\p{Extended_Pictographic}/gu) || []).length;
+    return {
+      hook: hook.slice(0, 140),
+      hookWords: hook.split(/\s+/).filter(Boolean).length,
+      hookQuestion: /\?/.test(hook),
+      hookNumber: /\d/.test(hook),
+      hookCuriosity: CURIOSITY_RE.test(hook),
+      cta: CTA_RE.test(text),
+      hashtags,
+      mentions,
+      words,
+      emojis,
+      length: text.length,
+    };
+  }
+
+  /**
+   * Storytelling checklist, after "The psychology behind addictive storytelling": hook fast,
+   * open a loop, keep rhythm (peaks and dips), stay short enough to finish, pay off with a CTA.
+   * v = video metrics from the Analyzer (may be partial). Returns {score, checks}.
+   */
+  function storyScore(v, cap, outlier) {
+    const checks = [];
+    const add = (id, label, pass, why, weight, known = true) => checks.push({ id, label, pass: known ? pass : null, why, weight });
+    const firstChange = v?.firstChangeSec ?? v?.firstCutSec;
+    add('hook', 'Hook in the first 1.5 s', isNum(firstChange) && firstChange <= 1.5,
+      isNum(firstChange) ? `First visual change at ${firstChange.toFixed(1)} s.` : 'Video not analysed.', 25, isNum(firstChange));
+    add('sound', 'Sound starts right away', isNum(v?.soundStartSec) && v.soundStartSec <= 0.5,
+      isNum(v?.soundStartSec) ? `Sound starts at ${v.soundStartSec.toFixed(1)} s.` : 'No audio track or not analysed.', 10, isNum(v?.soundStartSec));
+    add('loop', 'Opens a curiosity loop (caption hook)', cap.hookCuriosity || cap.hookQuestion,
+      cap.hook ? `First line: “${cap.hook.slice(0, 60)}${cap.hook.length > 60 ? '…' : ''}”` : 'No caption.', 15, Boolean(cap.hook));
+    const shot = v?.avgShotSec;
+    add('rhythm', 'Rhythm: a new shot every 1.5–4 s', isNum(shot) && shot >= 1.5 && shot <= 4,
+      isNum(shot) ? `Average shot ${shot.toFixed(1)} s (${v.cuts} cuts).` : 'Video not analysed.', 20, isNum(shot));
+    add('length', 'Short enough to finish (≤ 30 s)', isNum(v?.durationSec) && v.durationSec <= 30,
+      isNum(v?.durationSec) ? `${Math.round(v.durationSec)} s long.` : 'Length unknown.', 10, isNum(v?.durationSec));
+    add('payoff', 'Payoff + call to action', cap.cta, cap.cta ? 'Caption asks viewers to act.' : 'No comment/save/share/follow ask in the caption.', 10);
+    add('proof', 'Beat the account’s usual views (≥ 2×)', isNum(outlier) && outlier >= 2,
+      isNum(outlier) ? `${outlier.toFixed(1)}× the account’s usual.` : 'Account baseline unknown.', 10, isNum(outlier));
+    const known = checks.filter((c) => c.pass !== null);
+    const total = known.reduce((a, c) => a + c.weight, 0);
+    const got = known.filter((c) => c.pass).reduce((a, c) => a + c.weight, 0);
+    return { score: total ? Math.round((got / total) * 100) : null, checks, measured: known.length, of: checks.length };
+  }
+
+  /** A remake plan: their structure, your content. Never their words. */
+  function remakePlan(v, cap) {
+    const dur = isNum(v?.durationSec) ? v.durationSec : 15;
+    const first = v?.firstChangeSec ?? v?.firstCutSec;
+    const hookEnd = Math.min(isNum(first) ? Math.max(1, first) : 1.5, 3);
+    const shot = isNum(v?.avgShotSec) ? v.avgShotSec : 2.5;
+    const payoffAt = Math.max(hookEnd + 1, dur * 0.8);
+    const beats = [
+      { from: 0, to: hookEnd, beat: 'Hook', tip: cap.hookQuestion ? 'Ask your audience’s biggest question out loud and on screen.' : 'Show the end result or say the boldest line first.' },
+      { from: hookEnd, to: Math.min(payoffAt, hookEnd + dur * 0.35), beat: 'Build', tip: `Raise the stakes. Change the shot about every ${shot.toFixed(1)} s.` },
+      { from: Math.min(payoffAt, hookEnd + dur * 0.35), to: payoffAt, beat: 'Mini-payoffs', tip: 'Give one small win, then tease the bigger one (the peaks and dips).' },
+      { from: payoffAt, to: dur, beat: 'Payoff + CTA', tip: cap.cta ? 'Deliver the promise, then ask for one action (save, comment or follow).' : 'Deliver the promise and add one clear ask — the original has none.' },
+    ];
+    return {
+      lengthSec: Math.round(dur),
+      beats: beats.map((b) => ({ ...b, from: Math.round(b.from * 10) / 10, to: Math.round(b.to * 10) / 10 })),
+      caption: `Line 1: ${cap.hookNumber ? 'a number + ' : ''}${cap.hookQuestion ? 'a question' : 'a bold claim'} (${Math.max(4, Math.min(cap.hookWords || 8, 12))} words or fewer). Then 2–3 short lines. End with one ask. ${cap.hashtags ? `About ${Math.min(cap.hashtags, 5)} niche hashtags.` : 'Few or no hashtags is fine.'}`,
+    };
+  }
+
+  // ------------------------------------------------------------ feed format
+
+  function emptyFeed() {
+    return {
+      schema: FEED_SCHEMA,
+      version: FEED_VERSION,
+      updatedAt: null,
+      account: null,
+      followerHistory: [],
+      posts: [],
+      predictions: [],
+      model: emptyModel(),
+      radar: null,
+      analyses: [],
+    };
+  }
+
+  /**
+   * Validates and cleans a feed from an untrusted source (an uploaded file). Keeps only known
+   * fields with the right types, so nothing unexpected reaches storage or the page.
+   */
+  function sanitizeFeed(raw) {
+    if (!raw || typeof raw !== 'object' || raw.schema !== FEED_SCHEMA) throw new Error('This is not a KonteySocial data file.');
+    if (raw.version > FEED_VERSION) throw new Error('This file is from a newer version. Update the dashboard.');
+    const str = (x, max = 300) => (typeof x === 'string' ? x.slice(0, max) : '');
+    const num = (x) => (isNum(x) ? x : null);
+    const code = (x) => (typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x) ? x : '');
+    const user = (x) => (typeof x === 'string' && /^[A-Za-z0-9._]{1,30}$/.test(x) ? x : '');
+    const kind = (x) => (['reel', 'video', 'photo', 'carousel', 'story'].includes(x) ? x : 'photo');
+    const arr = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);
+    const a = raw.account || {};
+    const out = emptyFeed();
+    out.updatedAt = num(raw.updatedAt);
+    out.account = raw.account ? { id: str(a.id, 40), username: user(a.username), followers: num(a.followers), following: num(a.following), postCount: num(a.postCount) } : null;
+    out.followerHistory = arr(raw.followerHistory, 400).map((x) => ({ t: num(x?.t), followers: num(x?.followers) })).filter((x) => x.t && x.followers != null);
+    out.posts = arr(raw.posts, 300).map((p) => ({
+      id: str(p?.id, 40), code: code(p?.code), kind: kind(p?.kind), t: num(p?.t), likes: num(p?.likes), comments: num(p?.comments),
+      plays: num(p?.plays), dur: num(p?.dur), hashtags: num(p?.hashtags), hook: str(p?.hook, 140),
+    })).filter((p) => p.t);
+    out.predictions = arr(raw.predictions, 300).map((p) => ({
+      id: str(p?.id, 64), kind: kind(p?.kind), fam: p?.fam === 'likes' ? 'likes' : 'views', createdAt: num(p?.createdAt), plannedAt: num(p?.plannedAt),
+      value: num(p?.value), low: num(p?.low), high: num(p?.high), yhat: num(p?.yhat), sd: num(p?.sd), modelVersion: num(p?.modelVersion),
+      code: code(p?.code), postedAt: num(p?.postedAt), status: ['scheduled', 'waiting', 'resolved', 'failed'].includes(p?.status) ? p.status : 'failed',
+      actual: num(p?.actual), err: num(p?.err), inside: typeof p?.inside === 'boolean' ? p.inside : null,
+    }));
+    const m = raw.model || {};
+    out.model = { version: num(m.version) || 1, fams: {}, changelog: [] };
+    for (const fam of ['views', 'likes']) {
+      const f = m.fams?.[fam];
+      if (!f) continue;
+      const eff = arr(f.params?.effects, 3).filter((e) => ['hour', 'day', 'len'].includes(e));
+      out.model.fams[fam] = {
+        params: { halfLife: num(f.params?.halfLife) || 60, k: num(f.params?.k) || 5, effects: eff },
+        backtest: { n: num(f.backtest?.n) || 0, mae: num(f.backtest?.mae), bias: num(f.backtest?.bias), sd: num(f.backtest?.sd) },
+        bias: num(f.bias) || 0,
+        live: arr(f.live, 20).map((x) => ({ at: num(x?.at), err: num(x?.err), inside: Boolean(x?.inside) })),
+        window: arr(f.window, 5).map((x) => ({ err: num(x?.err), inside: Boolean(x?.inside) })),
+        tunedAt: num(f.tunedAt),
+        tunedOnN: num(f.tunedOnN) || 0,
+      };
+    }
+    out.model.changelog = arr(m.changelog, 50).map((e) => ({
+      at: num(e?.at), version: num(e?.version), fam: e?.fam === 'likes' ? 'likes' : 'views', reason: ['first', 'routine', 'misses', 'manual'].includes(e?.reason) ? e.reason : 'routine',
+      detail: str(e?.detail, 200), from: str(e?.from, 200), to: str(e?.to, 200), maeBefore: num(e?.maeBefore), maeAfter: num(e?.maeAfter), n: num(e?.n),
+    }));
+    if (raw.radar) {
+      out.radar = {
+        scannedAt: num(raw.radar.scannedAt),
+        accounts: arr(raw.radar.accounts, 50).map((x) => ({ username: user(x?.username), followers: num(x?.followers), usual: num(x?.usual), n: num(x?.n) })),
+        items: arr(raw.radar.items, 400).map((x) => ({
+          code: code(x?.code), owner: user(x?.owner), t: num(x?.t), plays: num(x?.plays), likes: num(x?.likes), comments: num(x?.comments),
+          outlier: num(x?.outlier), perHour: num(x?.perHour), rising: num(x?.rising), dur: num(x?.dur), hook: str(x?.hook, 140),
+        })),
+      };
+    }
+    out.analyses = arr(raw.analyses, 50).map((x) => ({
+      at: num(x?.at), code: code(x?.code), owner: user(x?.owner), plays: num(x?.plays), outlier: num(x?.outlier), score: num(x?.score),
+      durationSec: num(x?.durationSec), cuts: num(x?.cuts), avgShotSec: num(x?.avgShotSec), hook: str(x?.hook, 140),
+    }));
+    return out;
+  }
+
+  IGDU.growth = {
+    FAMILY,
+    MIN_POSTS,
+    FEED_SCHEMA,
+    FEED_VERSION,
+    metricOf,
+    median,
+    rowsOf,
+    fit,
+    predictLog,
+    backtest,
+    tune,
+    retune,
+    predict,
+    resolvePrediction,
+    maintain,
+    accuracy,
+    outliers,
+    captionStats,
+    storyScore,
+    remakePlan,
+    emptyFeed,
+    sanitizeFeed,
+    describeParams,
+  };
+})();
+
+</script>
+<script>
+/*
+ * Dashboard renderer, shared by the extension page (dashboard.html) and the online dashboard.
+ * Pure DOM + SVG, no libraries, no innerHTML: every value from the feed is set as text.
+ * IGDU.dashboard.render(root, feed, {source}) draws everything; call it again to refresh.
+ */
+(() => {
+  'use strict';
+
+  const IGDU = (globalThis.IGDU = globalThis.IGDU || {});
+  const G = () => IGDU.growth;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // ------------------------------------------------------------ tiny DOM helpers
+
+  function h(tag, props, ...children) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const c of children.flat(4)) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+    return el;
+  }
+  function s(tag, attrs, ...children) {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, String(v));
+    for (const c of children.flat(4)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return el;
+  }
+
+  function fmt(n) {
+    if (n == null || !Number.isFinite(n)) return '–';
+    const short = (v, d) => v.toFixed(d).replace(/\.0$/, '');
+    const a = Math.abs(n);
+    if (a >= 1e6) return `${short(n / 1e6, a >= 1e7 ? 0 : 1)}M`;
+    if (a >= 1e3) return `${short(n / 1e3, a >= 1e4 ? 0 : 1)}K`;
+    return String(Math.round(n));
+  }
+  const fmtDate = (t) => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const fmtDateTime = (t) => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const postUrl = (code, kind) => `https://www.instagram.com/${kind === 'reel' || kind === 'video' ? 'reel' : 'p'}/${encodeURIComponent(code)}/`;
+  const link = (code, kind, text) => (code ? h('a', { href: postUrl(code, kind), target: '_blank', rel: 'noopener noreferrer' }, text) : text);
+
+  function niceTicks(min, max, count = 4) {
+    if (min === max) return [min];
+    const span = max - min;
+    const step0 = span / count;
+    const mag = 10 ** Math.floor(Math.log10(step0));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => span / x <= count) || mag * 10;
+    const out = [];
+    for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) out.push(Math.round(v * 1e6) / 1e6);
+    return out;
+  }
+
+  // ------------------------------------------------------------ charts
+
+  /** Hover tooltip shared by a chart. */
+  function tooltip(wrap) {
+    const tip = h('div', { class: 'tip', role: 'status', hidden: true });
+    wrap.append(tip);
+    return {
+      show(x, y, lines) {
+        tip.replaceChildren(...lines.map((l, i) => (i === 0 ? h('b', {}, l) : h('div', {}, l))));
+        tip.hidden = false;
+        const W = wrap.clientWidth;
+        tip.style.left = `${Math.min(Math.max(0, x + 12), Math.max(0, W - tip.offsetWidth))}px`;
+        tip.style.top = `${Math.max(0, y - tip.offsetHeight - 8)}px`;
+      },
+      hide() {
+        tip.hidden = true;
+      },
+    };
+  }
+
+  /** One-series line over time with crosshair + tooltip. points: [{t, v}] oldest first. */
+  function lineChart(points, { width, height = 200, label = '' }) {
+    const wrap = h('div', { class: 'chart' });
+    if (points.length < 2) {
+      wrap.append(h('p', { class: 'muted' }, 'Needs at least two syncs on different days.'));
+      return wrap;
+    }
+    const m = { l: 56, r: 12, t: 12, b: 26 };
+    const W = Math.max(280, width);
+    const t0 = points[0].t;
+    const t1 = points[points.length - 1].t;
+    const vs = points.map((p) => p.v);
+    let lo = Math.min(...vs);
+    let hi = Math.max(...vs);
+    if (lo === hi) {
+      lo -= 1;
+      hi += 1;
+    }
+    const pad = (hi - lo) * 0.1;
+    const ticks = niceTicks(lo - pad, hi + pad);
+    const y0 = Math.min(ticks[0], lo);
+    const y1 = Math.max(ticks[ticks.length - 1], hi);
+    const X = (t) => m.l + ((t - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
+    // Short labels unless they would repeat (e.g. 2,050 and 2,100 both read "2.1K").
+    const tickLabel = new Set(ticks.map(fmt)).size === ticks.length ? fmt : (v) => Math.round(v).toLocaleString();
+    const dateLabel = t1 - t0 < 2 * 864e5 ? fmtDateTime : fmtDate;
+    const Y = (v) => m.t + (1 - (v - y0) / Math.max(1e-9, y1 - y0)) * (height - m.t - m.b);
+    const d = points.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+    const cross = s('line', { class: 'crosshair', y1: m.t, y2: height - m.b, visibility: 'hidden' });
+    const dot = s('circle', { class: 'hover-dot s1', r: 5, visibility: 'hidden' });
+    const svg = s(
+      'svg',
+      { width: W, height, viewBox: `0 0 ${W} ${height}`, role: 'img', 'aria-label': label },
+      ticks.map((v) => [s('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }), s('text', { class: 'axis', x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, tickLabel(v))]),
+      s('text', { class: 'axis', x: m.l, y: height - 6 }, dateLabel(t0)),
+      s('text', { class: 'axis', x: W - m.r, y: height - 6, 'text-anchor': 'end' }, dateLabel(t1)),
+      s('path', { class: 'line s1', d }),
+      cross,
+      dot,
+      s('rect', { class: 'hit', x: m.l, y: m.t, width: W - m.l - m.r, height: height - m.t - m.b }),
+    );
+    wrap.append(svg);
+    const tip = tooltip(wrap);
+    svg.addEventListener('pointermove', (e) => {
+      const box = svg.getBoundingClientRect();
+      const x = e.clientX - box.left;
+      let best = points[0];
+      for (const p of points) if (Math.abs(X(p.t) - x) < Math.abs(X(best.t) - x)) best = p;
+      cross.setAttribute('x1', X(best.t));
+      cross.setAttribute('x2', X(best.t));
+      cross.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', X(best.t));
+      dot.setAttribute('cy', Y(best.v));
+      dot.setAttribute('visibility', 'visible');
+      tip.show(X(best.t), Y(best.v), [Math.round(best.v).toLocaleString(), fmtDateTime(best.t)]);
+    });
+    svg.addEventListener('pointerleave', () => {
+      cross.setAttribute('visibility', 'hidden');
+      dot.setAttribute('visibility', 'hidden');
+      tip.hide();
+    });
+    return wrap;
+  }
+
+  /** Predicted range (bar) + predicted point vs real point, log scale. preds oldest first. */
+  function predictionChart(preds, { width, height = 230 }) {
+    const wrap = h('div', { class: 'chart' });
+    if (!preds.length) {
+      wrap.append(h('p', { class: 'muted' }, 'No checked predictions yet. A prediction is checked 48 hours after the post goes live.'));
+      return wrap;
+    }
+    const m = { l: 48, r: 12, t: 12, b: 26 };
+    const W = Math.max(280, width);
+    const L = (v) => Math.log10(Math.max(1, v));
+    const all = preds.flatMap((p) => [p.low, p.high, p.actual, p.value]).filter((v) => v != null);
+    const lo = Math.floor(L(Math.min(...all)));
+    const hi = Math.ceil(L(Math.max(...all)) + 1e-9);
+    const top = hi === lo ? hi + 1 : hi;
+    const Y = (v) => m.t + (1 - (L(v) - lo) / (top - lo)) * (height - m.t - m.b);
+    const slot = (W - m.l - m.r) / preds.length;
+    const X = (i) => m.l + slot * (i + 0.5);
+    const ticks = [];
+    for (let e = lo; e <= top; e++) ticks.push(10 ** e);
+    const marks = preds.map((p, i) =>
+      s(
+        'g',
+        { class: 'pmark', 'data-i': i },
+        s('line', { class: 'range s1', x1: X(i), x2: X(i), y1: Y(p.low), y2: Y(p.high) }),
+        s('circle', { class: 'pred s1', cx: X(i), cy: Y(p.value), r: 4 }),
+        s('circle', { class: `real s2${p.inside ? '' : ' miss'}`, cx: X(i), cy: Y(p.actual), r: 5 }),
+      ),
+    );
+    const svg = s(
+      'svg',
+      { width: W, height, viewBox: `0 0 ${W} ${height}`, role: 'img', 'aria-label': 'Predicted range and real result for each checked post' },
+      ticks.map((v) => [s('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }), s('text', { class: 'axis', x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, fmt(v))]),
+      s('text', { class: 'axis', x: m.l, y: height - 6 }, fmtDate(preds[0].postedAt || preds[0].createdAt)),
+      s('text', { class: 'axis', x: W - m.r, y: height - 6, 'text-anchor': 'end' }, fmtDate(preds[preds.length - 1].postedAt || preds[preds.length - 1].createdAt)),
+      marks,
+      s('rect', { class: 'hit', x: m.l, y: m.t, width: W - m.l - m.r, height: height - m.t - m.b }),
+    );
+    wrap.append(svg);
+    const tip = tooltip(wrap);
+    svg.addEventListener('pointermove', (e) => {
+      const box = svg.getBoundingClientRect();
+      const i = Math.max(0, Math.min(preds.length - 1, Math.floor((e.clientX - box.left - m.l) / slot)));
+      const p = preds[i];
+      marks.forEach((g, j) => g.classList.toggle('dim', j !== i));
+      tip.show(X(i), Y(Math.max(p.high, p.actual)), [
+        `${p.kind} · ${fmtDate(p.postedAt || p.createdAt)}`,
+        `Guessed ${fmt(p.value)} ${p.fam} (${fmt(p.low)}–${fmt(p.high)})`,
+        `Real ${fmt(p.actual)} · ${p.inside ? 'inside range' : 'missed'}`,
+      ]);
+    });
+    svg.addEventListener('pointerleave', () => {
+      marks.forEach((g) => g.classList.remove('dim'));
+      tip.hide();
+    });
+    wrap.append(
+      h(
+        'div',
+        { class: 'legend' },
+        h('span', {}, h('i', { class: 'key range-key' }), 'Predicted range + guess'),
+        h('span', {}, h('i', { class: 'key real-key' }), 'Real result'),
+        h('span', { class: 'muted' }, 'Log scale. Ringed dots missed the range.'),
+      ),
+    );
+    return wrap;
+  }
+
+  // ------------------------------------------------------------ sections
+
+  const tile = (value, label, note) => h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, label), h('b', { class: 'tile-value' }, value), note ? h('span', { class: 'muted' }, note) : null);
+
+  function table(head, rows) {
+    return h(
+      'div',
+      { class: 'table-wrap' },
+      h('table', {}, h('thead', {}, h('tr', {}, head.map((c) => h('th', { scope: 'col' }, c)))), h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c)))))),
+    );
+  }
+
+  function section(title, sub, ...body) {
+    return h('section', { class: 'card' }, h('h2', {}, title), sub ? h('p', { class: 'muted' }, sub) : null, ...body);
+  }
+
+  function render(root, feed, { source = 'extension', actions = null } = {}) {
+    const g = G();
+    const vw = root.clientWidth || window.innerWidth || 720;
+    const gutter = Math.max(vw * 0.05, 16);
+    const width = Math.min(vw - 2 * gutter, 1100) - 34;
+    const acc = feed.account;
+    const hist = (feed.followerHistory || []).filter((x) => x.t && x.followers != null).sort((a, b) => a.t - b.t);
+    const monthAgo = hist.filter((x) => x.t <= Date.now() - 30 * 864e5).pop() || hist[0];
+    const growthN = acc?.followers != null && monthAgo ? acc.followers - monthAgo.followers : null;
+    const reels = (feed.posts || []).filter((p) => (p.kind === 'reel' || p.kind === 'video') && p.plays != null).sort((a, b) => b.t - a.t);
+    const recentViews = g.median(reels.slice(0, 10).map((p) => p.plays));
+    const resolved = (feed.predictions || []).filter((p) => p.status === 'resolved' && p.actual != null).sort((a, b) => (a.postedAt || 0) - (b.postedAt || 0));
+    const inRange = resolved.length ? resolved.filter((p) => p.inside).length / resolved.length : null;
+    const av = g.accuracy(feed, 'views');
+    const al = g.accuracy(feed, 'likes');
+
+    const topOutlier = (feed.radar?.items || []).filter((x) => x.outlier != null).sort((a, b) => b.outlier - a.outlier)[0];
+    let finding = 'Your Instagram growth';
+    if (resolved.length >= 3) finding = `Predictions landed in range ${Math.round(inRange * 100)}% of the time`;
+    else if (growthN != null && hist.length > 1) finding = `${growthN >= 0 ? '+' : ''}${fmt(growthN)} followers since ${fmtDate(monthAgo.t)}`;
+    else if (topOutlier?.outlier >= 2) finding = `@${topOutlier.owner} has a reel at ${topOutlier.outlier.toFixed(1)}× its usual views`;
+
+    const kids = [];
+    kids.push(
+      h(
+        'header',
+        { class: 'band top' },
+        h(
+          'div',
+          { class: 'wrap' },
+          h(
+            'div',
+            { class: 'top-row' },
+            h(
+              'div',
+              { class: 'title' },
+              h('h1', {}, finding),
+              h('p', { class: 'sub' }, `${acc?.username ? `@${acc.username} · ` : ''}${feed.updatedAt ? `data from ${fmtDateTime(feed.updatedAt)} · ${source === 'online' ? 'uploaded file' : source === 'example' ? 'example data' : 'live from the extension'}` : 'no data yet'}`),
+            ),
+            actions,
+          ),
+          h(
+            'div',
+            { class: 'tiles' },
+            tile(fmt(acc?.followers), 'Followers', growthN != null && hist.length > 1 ? `${growthN >= 0 ? '+' : ''}${fmt(growthN)} since ${fmtDate(monthAgo.t)}` : null),
+            tile(fmt(recentViews), 'Usual reel views', reels.length ? `median of last ${Math.min(10, reels.length)} reels` : 'no reels yet'),
+            tile(inRange == null ? '–' : `${Math.round(inRange * 100)}%`, 'Predictions in range', `${resolved.length} checked`),
+            tile(av.testedTimes ? `×${av.testedTimes.toFixed(1)}` : '–', 'Typical miss on reels', av.tested ? `tested on ${av.tested} posts` : 'needs 7+ reels'),
+            tile(`v${feed.model?.version || 1}`, 'Model version', `${feed.model?.changelog?.length || 0} improvements`),
+          ),
+        ),
+      ),
+    );
+    const main = [];
+    main.push(section('Followers', null, lineChart(hist.map((x) => ({ t: x.t, v: x.followers })), { width, label: 'Followers over time' })));
+
+    main.push(
+      section(
+        'Predictions vs real',
+        'Each column is one post: the bar is the range predicted before posting, the dot above it is the real number 48 hours later.',
+        predictionChart(resolved.slice(-40), { width }),
+        h(
+          'details',
+          {},
+          h('summary', {}, 'Show as a table'),
+          table(
+            ['Post', 'Type', 'Predicted', 'Range', 'Real', 'Result'],
+            (feed.predictions || []).slice(0, 60).map((p) => [
+              link(p.code, p.kind, fmtDate(p.postedAt || p.plannedAt || p.createdAt)),
+              p.kind,
+              `${fmt(p.value)} ${p.fam}`,
+              `${fmt(p.low)}–${fmt(p.high)}`,
+              p.actual != null ? fmt(p.actual) : '–',
+              { scheduled: 'scheduled', waiting: 'checking', resolved: p.inside ? 'in range' : 'missed', failed: 'no result' }[p.status] || p.status,
+            ]),
+          ),
+        ),
+      ),
+    );
+
+    const changes = feed.model?.changelog || [];
+    main.push(
+      section(
+        'How the predictor improves',
+        'When 2 of the last 5 checks miss their range, it retests every setting on your posts and keeps the one that would have guessed best.',
+        h(
+          'div',
+          { class: 'tiles' },
+          tile(av.params ? g.describeParams(av.params) : '–', 'Reel settings'),
+          tile(al.params ? g.describeParams(al.params) : '–', 'Photo settings'),
+        ),
+        changes.length
+          ? table(
+              ['When', 'Version', 'For', 'Why', 'Typical miss after'],
+              changes.slice(0, 20).map((e) => [
+                fmtDate(e.at),
+                `v${e.version}`,
+                e.fam,
+                `${{ first: 'First training', routine: 'New posts', misses: 'Missed predictions', manual: 'Retrained by you' }[e.reason] || e.reason}${e.detail ? ` — ${e.detail}` : ''}`,
+                e.maeAfter != null ? `×${Math.exp(e.maeAfter).toFixed(1)}` : '–',
+              ]),
+            )
+          : h('p', { class: 'muted' }, 'No training yet. Sync at least 7 posts of one type.'),
+      ),
+    );
+
+    const radar = feed.radar;
+    const top = (radar?.items || []).filter((x) => x.outlier != null && x.outlier >= 1.5).sort((a, b) => b.outlier - a.outlier).slice(0, 12);
+    const maxO = Math.max(1, ...top.map((x) => x.outlier));
+    main.push(
+      section(
+        'Viral Radar — top outliers',
+        radar?.scannedAt ? `Scanned ${fmtDateTime(radar.scannedAt)} · ${radar.accounts?.length || 0} accounts. 5× = five times that account’s usual views.` : 'Run a scan in the extension: Grow → Radar.',
+        top.length
+          ? h(
+              'ol',
+              { class: 'hbars' },
+              top.map((x) =>
+                h(
+                  'li',
+                  {},
+                  h('span', { class: 'hb-label' }, link(x.code, 'reel', `@${x.owner}`), h('span', { class: 'muted' }, ` ${fmt(x.plays)} views · ${fmtDate(x.t)}`)),
+                  h('span', { class: 'hb-track' }, h('span', { class: 'hb-fill', style: `width:${Math.max(2, (x.outlier / maxO) * 100).toFixed(1)}%` })),
+                  h('b', { class: 'hb-value' }, `${x.outlier.toFixed(1)}×`),
+                ),
+              ),
+            )
+          : radar?.scannedAt
+            ? h('p', { class: 'muted' }, 'No reel is beating its account’s usual views by 1.5× or more right now.')
+            : null,
+      ),
+    );
+
+    const an = feed.analyses || [];
+    if (an.length) {
+      main.push(
+        section(
+          'Reel analyses',
+          null,
+          table(
+            ['Reel', 'Views', 'Outlier', 'Story score', 'Length', 'Avg shot', 'Hook'],
+            an.map((a) => [
+              link(a.code, 'reel', `@${a.owner}`),
+              fmt(a.plays),
+              a.outlier != null ? `${a.outlier.toFixed(1)}×` : '–',
+              a.score != null ? `${a.score}/100` : '–',
+              a.durationSec != null ? `${Math.round(a.durationSec)} s` : '–',
+              a.avgShotSec != null ? `${a.avgShotSec.toFixed(1)} s` : '–',
+              a.hook || '',
+            ]),
+          ),
+        ),
+      );
+    }
+
+    const posts = (feed.posts || []).slice().sort((a, b) => b.t - a.t).slice(0, 30);
+    main.push(
+      section(
+        'Your recent posts',
+        null,
+        posts.length
+          ? table(
+              ['Date', 'Type', 'Views', 'Likes', 'Comments', 'First line'],
+              posts.map((p) => [link(p.code, p.kind, fmtDate(p.t)), p.kind, fmt(p.plays), fmt(p.likes), fmt(p.comments), p.hook || '']),
+            )
+          : h('p', { class: 'muted' }, 'No posts synced yet. In the extension: Grow → Predict → Sync my posts.'),
+      ),
+    );
+
+    main.push(h('p', { class: 'muted foot-note' }, 'Numbers are what Instagram shows publicly on posts. Predictions are estimates: luck and Instagram’s choices move views a lot. Not affiliated with Instagram or Meta.'));
+    kids.push(h('main', { class: 'wrap content' }, main));
+    root.replaceChildren(...kids);
+  }
+
+  IGDU.dashboard = { render, _fmt: fmt };
+})();
+
+</script>
+<script>
+/*
+ * Online dashboard glue. The person uploads the data file exported by the extension.
+ * It is checked (sanitizeFeed), drawn, and, when this page can save, stored in the viewer's
+ * own private space (data/users/<their id>/...), which nobody else on the page can read.
+ */
+{
+  const G = IGDU.growth;
+  const D = IGDU.dashboard;
+  const root = document.getElementById('root');
+  const PARTS = ['core', 'posts', 'preds', 'radar', 'analyses'];
+  const MAX_FILE = 5 * 1024 * 1024;
+  let feed = null;
+  let source = 'online';
+  let store = null; // {db, uid} once available
+  let saved = false;
+  let status = '';
+  let confirmRemove = false;
+
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : String(c));
+    return n;
+  };
+
+  function fileButton(label, primary) {
+    const input = el('input', { type: 'file', accept: '.json,application/json', class: 'visually-hidden', id: primary ? 'feed-file' : 'feed-file-2' });
+    input.addEventListener('change', () => input.files[0] && readFile(input.files[0]));
+    return el('label', { class: `btn${primary ? ' primary' : ''}` }, input, label);
+  }
+
+  function statusLine() {
+    return el('p', { class: 'sub status', role: 'status' }, status);
+  }
+
+  function actions() {
+    const wrap = el('div', { class: 'actions' }, fileButton('Upload newer file', false));
+    if (source === 'example') wrap.append(el('button', { type: 'button', class: 'btn', onclick: () => { feed = null; draw(); } }, 'Close example'));
+    if (saved) {
+      wrap.append(
+        el('button', { type: 'button', class: 'btn', onclick: removeSaved }, confirmRemove ? 'Click again to remove' : 'Remove from my account'),
+      );
+    }
+    const box = el('div', { class: 'action-col' }, wrap, statusLine());
+    return box;
+  }
+
+  function empty() {
+    root.replaceChildren(
+      el(
+        'header',
+        { class: 'band top' },
+        el(
+          'div',
+          { class: 'wrap' },
+          el('h1', {}, 'See your Instagram growth in one place'),
+          el('p', { class: 'sub' }, 'Followers over time, view predictions checked against real results, viral outliers in your niche and reel breakdowns — from the free KonteySocial extension.'),
+          el(
+            'ol',
+            { class: 'steps' },
+            el('li', {}, el('b', {}, 'Export. '), 'In the extension on instagram.com: Grow → Data → Export data file.'),
+            el('li', {}, el('b', {}, 'Upload. '), 'Pick that file here. It is checked before anything is shown.'),
+            el('li', {}, el('b', {}, 'Come back. '), 'It is kept in your own private space on this page, so it opens on your phone too.'),
+          ),
+          el('div', { class: 'actions' }, fileButton('Upload data file', true), el('button', { type: 'button', class: 'btn', onclick: showExample }, 'Show an example')),
+          statusLine(),
+        ),
+      ),
+      el(
+        'main',
+        { class: 'wrap content' },
+        el(
+          'section',
+          { class: 'card' },
+          el('h2', {}, 'What the file holds'),
+          el('p', { class: 'muted' }, 'Your username and follower counts, the public numbers and first caption line of your recent posts, the predictions and how they turned out, and public numbers from accounts you scanned with Radar. No password, cookie or message. Nobody else who opens this page can see your data, and you can remove it at any time.'),
+        ),
+      ),
+    );
+  }
+
+  let lastWidth = 0;
+  function draw() {
+    if (!feed) empty();
+    else D.render(root, feed, { source, actions: actions() });
+    lastWidth = root.clientWidth;
+  }
+
+  function setStatus(t) {
+    status = t;
+    const n = root.querySelector('.status');
+    if (n) n.textContent = t;
+  }
+
+  async function readFile(file) {
+    if (file.size > MAX_FILE) return setStatus('That file is too big for a data file (over 5 MB).');
+    let parsed;
+    try {
+      parsed = G.sanitizeFeed(JSON.parse(await file.text()));
+    } catch (err) {
+      return setStatus(err instanceof SyntaxError ? 'That file is not valid JSON.' : err.message);
+    }
+    feed = parsed;
+    source = 'online';
+    confirmRemove = false;
+    status = 'Checking where to keep it…';
+    draw();
+    await save();
+  }
+
+  async function save() {
+    if (!store) {
+      setStatus('Shown in this tab only. Open this page while signed in to Claude to keep it.');
+      return;
+    }
+    const docs = {
+      core: { updatedAt: feed.updatedAt, account: feed.account, followerHistory: feed.followerHistory, model: feed.model },
+      posts: { items: feed.posts },
+      preds: { items: feed.predictions },
+      radar: { radar: feed.radar },
+      analyses: { items: feed.analyses },
+    };
+    try {
+      for (const part of PARTS) {
+        const body = { schema: G.FEED_SCHEMA, version: G.FEED_VERSION, ...docs[part] };
+        if (JSON.stringify(body).length > 250000) throw new Error(`the ${part} part is too large`);
+        await store.db.doc(`data/users/${store.uid}/${part}`).set(body);
+      }
+      saved = true;
+      status = `Saved to your private space on ${new Date().toLocaleString()}.`;
+    } catch (err) {
+      saved = false;
+      status = `Shown in this tab only. It couldn't be saved (${err.code || err.message}).`;
+    }
+    draw();
+  }
+
+  async function removeSaved() {
+    if (!confirmRemove) {
+      confirmRemove = true;
+      draw();
+      return;
+    }
+    confirmRemove = false;
+    try {
+      for (const part of PARTS) await store.db.doc(`data/users/${store.uid}/${part}`).delete();
+      saved = false;
+      feed = null;
+      status = 'Removed. Nothing of yours is stored on this page now.';
+    } catch (err) {
+      status = `Couldn't remove it (${err.code || err.message}). Try again.`;
+    }
+    draw();
+  }
+
+  async function loadSaved() {
+    const snaps = await Promise.all(PARTS.map((p) => store.db.doc(`data/users/${store.uid}/${p}`).get()));
+    if (!snaps[0].exists) return false;
+    const [core, posts, preds, radar, analyses] = snaps.map((x) => (x.exists ? x.data() : {}));
+    feed = G.sanitizeFeed({
+      schema: G.FEED_SCHEMA,
+      version: G.FEED_VERSION,
+      updatedAt: core.updatedAt,
+      account: core.account,
+      followerHistory: core.followerHistory,
+      model: core.model,
+      posts: posts.items,
+      predictions: preds.items,
+      radar: radar.radar,
+      analyses: analyses.items,
+    });
+    saved = true;
+    source = 'online';
+    status = 'Loaded from your private space.';
+    draw();
+    return true;
+  }
+
+  // ---------------------------------------------------------------- example
+
+  function showExample() {
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const DAY = 864e5;
+    const now = Date.now();
+    const f = G.emptyFeed();
+    f.account = { id: '0', username: 'example_creator', followers: 0, following: 310, postCount: 64 };
+    let followers = 8200;
+    for (let d = 60; d >= 0; d -= 2) {
+      followers += Math.round(18 + rnd() * 40 + (d < 20 ? 35 : 0));
+      f.followerHistory.push({ t: now - d * DAY, followers });
+    }
+    f.account.followers = followers;
+    const views = (t, lift) => Math.round(Math.expm1(Math.log(4200) + lift + [-0.5, -0.3, 0, 0.25, 0.4, 0.1][Math.floor(new Date(t).getHours() / 4)] + (rnd() - 0.5) * 0.9));
+    const hooks = ['3 mistakes that kill your reach', 'I tried posting at 7 pm for a month', 'Nobody tells beginners this', 'How I edit a reel in 10 minutes', 'Stop doing this in your captions'];
+    for (let i = 0; i < 40; i++) {
+      const t = now - (86 - i * 2) * DAY - Math.floor(rnd() * 12) * 3600e3;
+      f.posts.push({ id: `e${i}`, code: '', kind: 'reel', t, plays: views(t, i > 30 ? 0.5 : 0), likes: null, comments: null, dur: 12 + Math.round(rnd() * 30), hashtags: 3, hook: hooks[i % hooks.length] });
+    }
+    G.maintain(f, now - 20 * DAY);
+    // Ten real checks: the account takes off at post 31, the model misses, then retunes.
+    for (let i = 30; i < 40; i++) {
+      const p = f.posts[i];
+      const est = G.predict({ ...f, posts: f.posts.slice(0, i) }, { kind: 'reel', t: p.t, dur: p.dur });
+      const pred = { id: `x${i}`, kind: 'reel', fam: 'views', createdAt: p.t, plannedAt: p.t, value: est.value, low: est.low, high: est.high, yhat: est.yhat, sd: est.sd, modelVersion: est.modelVersion, code: '', postedAt: p.t, status: 'waiting' };
+      G.resolvePrediction({ ...f, posts: f.posts.slice(0, i + 1), predictions: f.predictions }, pred, p.plays, p.t + 2 * DAY);
+      f.predictions.unshift(pred);
+    }
+    f.posts.reverse();
+    f.posts.forEach((p) => { p.likes = Math.round(p.plays / 18); p.comments = Math.round(p.plays / 300); });
+    const accts = ['studio.lena', 'mo.cuts', 'reelcoach', 'tinyframes'];
+    f.radar = { scannedAt: now - 3 * 3600e3, accounts: accts.map((u) => ({ username: u, followers: 20000, usual: 3000, n: 12 })), items: [] };
+    accts.forEach((u, a) => {
+      for (let i = 0; i < 12; i++) {
+        const plays = Math.round(3000 * (0.6 + rnd() * 0.8) * (i === a ? [9.4, 6.1, 3.8, 2.6][a] : 1));
+        f.radar.items.push({ code: '', owner: u, t: now - (i + 1) * DAY, plays, likes: null, comments: null, outlier: plays / 3000, perHour: plays / ((i + 1) * 24), rising: null, dur: 20, hook: '' });
+      }
+    });
+    f.analyses = [{ at: now, code: '', owner: 'studio.lena', plays: 28200, outlier: 9.4, score: 86, durationSec: 19, cuts: 8, avgShotSec: 2.1, hook: 'The one setting that doubled my views' }];
+    f.updatedAt = now;
+    feed = G.sanitizeFeed(f);
+    source = 'example';
+    status = 'Example data — upload your own file to see yours.';
+    draw();
+  }
+
+  // ---------------------------------------------------------------- start
+
+  draw();
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    // Phones fire resize while scrolling (the address bar hides); only a new width needs a redraw.
+    resizeTimer = setTimeout(() => { if (feed && root.clientWidth !== lastWidth) draw(); }, 150);
+  });
+
+  (async () => {
+    if (!window.claude?.use) return;
+    const timer = setTimeout(() => { if (!feed) setStatus('Your saved data is taking a while to load. You can still upload a file.'); }, 10000);
+    try {
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      const uid = user ? await user.id() : null;
+      if (db && uid) {
+        store = { db, uid };
+        if (!feed) await loadSaved();
+      }
+    } catch (err) {
+      setStatus(`Saved data couldn't be loaded (${err.code || err.message}). You can still upload a file.`);
+    } finally {
+      clearTimeout(timer);
+    }
+  })();
+}
+
+</script>
