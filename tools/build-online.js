@@ -18,10 +18,9 @@ const extra = `
 .status:empty { display: none; }
 `;
 const html = `<title>Growth dashboard</title>
-<meta name="claude:search" content="A private dashboard for Instagram creators that reads the data file exported by the free Desktop Uploader Chrome extension. Upload the file to see followers over time, view predictions checked against real results, a viral radar of outlier reels and reel breakdowns. Looks like a sports results sheet: a sky-blue band of headline figures over clean charts and tables. Also called a creator analytics page or reel performance tracker.">
+<meta name="claude:search" content="A private dashboard for Instagram creators that reads the data file exported by the free Desktop Uploader Chrome extension. Upload the file to see followers over time, view predictions checked against real results, a viral radar of outlier reels and reel breakdowns. Warm desert-at-sunset look: an orange-to-yellow sunset band with tall hand-drawn headings over cream cards, brown text and clean charts and tables. Also called a creator analytics page or reel performance tracker.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<link rel="preload" href="fonts/amatic-sc-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 ${read('dashboard.css')}
 ${extra}

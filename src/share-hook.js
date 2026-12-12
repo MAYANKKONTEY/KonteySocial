@@ -63,9 +63,9 @@
       margin: '12px 16px',
       padding: '10px 12px',
       border: '0',
-      borderRadius: '10px',
-      background: '#1f6feb',
-      color: '#fff',
+      borderRadius: '999px',
+      background: 'linear-gradient(165deg, #ff7b00 0%, #ffa200 55%, #ffd000 100%)',
+      color: '#2b1600',
       font: '600 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
       cursor: 'pointer',
     });

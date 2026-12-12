@@ -67,6 +67,6 @@ Lets a logged-in user create, schedule and review their own Instagram posts from
 ## Before you submit
 - [ ] Test once on a real account: Tools → Check what works. Fix anything red.
 - [ ] Bump `version` in manifest.json for each upload.
-- [ ] Upload ig-desktop-uploader.zip as is: manifest.json is at its top level and it holds only the extension files. To rebuild it: `zip -r ig-desktop-uploader.zip manifest.json icons src dashboard.html dashboard.css README.md LICENSE`.
+- [ ] Upload ig-desktop-uploader.zip as is: manifest.json is at its top level and it holds only the extension files. To rebuild it: `zip -r ig-desktop-uploader.zip manifest.json icons fonts src dashboard.html dashboard.css README.md LICENSE`.
 - [ ] Be ready for questions about the name: Meta's brand rules limit using "Instagram"/"IG" in product names. If review objects, rename (for example "Desktop Uploader — post & schedule from your computer").
 - [ ] One-time $5 developer registration fee applies to your Google account (Google's fee, not ours).

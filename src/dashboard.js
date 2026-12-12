@@ -33,9 +33,15 @@
     return wrap;
   }
 
+  let lastWidth = 0;
+  let frame = 0;
   function draw() {
+    frame = 0;
     dashboard.render(root, current, { source: 'extension', actions: actions() });
+    lastWidth = root.clientWidth;
   }
+  // Several quick storage writes (a sync saves a few times) become one redraw.
+  const drawSoon = () => { if (!frame) frame = requestAnimationFrame(draw); };
 
   chrome.storage.local.get(KEY).then((data) => {
     if (data[KEY]?.schema === growth.FEED_SCHEMA) current = data[KEY];
@@ -44,12 +50,13 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && KEY in changes) {
       current = changes[KEY].newValue || growth.emptyFeed();
-      draw();
+      drawSoon();
     }
   });
   let resizeTimer = null;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(draw, 150);
+    // Phones fire resize while scrolling (the address bar hides); only a new width needs a redraw.
+    resizeTimer = setTimeout(() => { if (root.clientWidth !== lastWidth) draw(); }, 150);
   });
 })();

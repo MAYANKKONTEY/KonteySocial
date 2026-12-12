@@ -84,9 +84,11 @@
     );
   }
 
+  let lastWidth = 0;
   function draw() {
-    if (!feed) return empty();
-    D.render(root, feed, { source, actions: actions() });
+    if (!feed) empty();
+    else D.render(root, feed, { source, actions: actions() });
+    lastWidth = root.clientWidth;
   }
 
   function setStatus(t) {
@@ -233,7 +235,8 @@
   let resizeTimer = null;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(draw, 150);
+    // Phones fire resize while scrolling (the address bar hides); only a new width needs a redraw.
+    resizeTimer = setTimeout(() => { if (feed && root.clientWidth !== lastWidth) draw(); }, 150);
   });
 
   (async () => {

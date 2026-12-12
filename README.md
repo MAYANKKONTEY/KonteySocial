@@ -1,4 +1,4 @@
-# Desktop Uploader for IG (Chrome extension) · v1.4.0
+# Desktop Uploader for IG (Chrome extension) · v1.4.1
 
 Post, schedule and grow on Instagram from desktop Chrome. **Free and open source (MIT).** No account, no server, no paid plan.
 
@@ -126,6 +126,10 @@ Use it to learn the idea, not to copy the reel. Make your own version with your 
 - **Online dashboard** (optional): [open it](https://claude.ai/artifact/1a7TkPRLGTQgieJt2is9tM) and upload that file to see the same dashboard on any device. Signed-in viewers' files are kept in their own private space on that page; nobody else who opens it can see them, and **Remove from my account** deletes them. Without signing in, the file is only shown in that tab. The page code is in `web/` and is built with `node tools/build-online.js`.
 - **Delete Grow data** clears everything Grow stored in this browser.
 
+### Look
+
+v1.4.1 uses a warm desert-at-sunset theme everywhere (panel, extension dashboard, online dashboard): cream sand, brown text, an orange-to-yellow sunset header and tall hand-drawn headings. Dark mode switches to deep brown. The heading font (Amatic SC) ships inside the extension, so nothing is loaded from the internet. Chart colors were checked for color-blind readers and contrast.
+
 ## Reshare to your story
 
 This works like the app's send button → **Add to story**.
@@ -211,6 +215,7 @@ src/feed.js          Data feed: sync, predictions log, 48 h checks, export
 src/grow.js          Grow tab: Predict, Radar, Analyze, Data
 src/dashboard-view.js  Dashboard renderer (used by the extension page and the online page)
 dashboard.html, dashboard.css, src/dashboard.js  Dashboard page inside the extension
+fonts/               Amatic SC heading font (SIL Open Font License, see fonts/OFL-AmaticSC.txt)
 web/online.js, tools/build-online.js, web/dashboard.html  Online dashboard (upload your file)
 store/               Chrome Web Store listing, privacy policy, permission notes, images
 docs/TEARDOWN.md     Why tools like this grow, and what this project takes from that

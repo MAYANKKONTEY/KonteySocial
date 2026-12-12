@@ -353,7 +353,26 @@
 
   // ---------------------------------------------------------------- panel
 
+  // The heading font is loaded once, the first time the panel opens, from the extension package.
+  let fontRequested = false;
+  function loadDisplayFont() {
+    if (fontRequested || typeof FontFace !== 'function') return;
+    fontRequested = true;
+    chrome.runtime
+      .sendMessage({ type: 'IGDU_FONT' })
+      .then((res) => {
+        if (!res?.base64) return;
+        const bin = atob(res.base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const face = new FontFace('IGDU Boho', bytes.buffer, { weight: '700' });
+        return face.load().then(() => document.fonts.add(face));
+      })
+      .catch(() => {}); // falls back to a system font
+  }
+
   function openPanel(mode) {
+    loadDisplayFont();
     $.panel.hidden = false;
     $.launcher.hidden = true;
     if (mode) setMode(mode);

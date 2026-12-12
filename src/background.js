@@ -38,6 +38,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   else if (msg?.type === 'IGDU_SCHEDULE') task = schedule(msg.id, msg.when);
   else if (msg?.type === 'IGDU_UNSCHEDULE') task = unschedule(msg.id);
   else if (msg?.type === 'IGDU_NOTIFY') task = notify(msg.title, msg.message);
+  else if (msg?.type === 'IGDU_FONT') task = loadFont();
   else if (msg?.type === 'IGDU_OPEN_DASHBOARD') task = chrome.tabs.create({ url: chrome.runtime.getURL('dashboard.html') }).then(() => ({ ok: true }));
   if (!task) return false;
   task.then(sendResponse, (err) => sendResponse({ error: err.message || String(err) }));
@@ -68,6 +69,16 @@ async function fetchBytes(rawUrl, kind) {
   const buf = await res.arrayBuffer();
   if (buf.byteLength > max) throw new Error('File is too large');
   return { base64: toBase64(buf), type: res.headers.get('content-type') || 'application/octet-stream' };
+}
+
+/** The panel's heading font, read from the extension package (fixed path; no network). */
+let fontCache = null;
+function loadFont() {
+  fontCache ||= fetch(chrome.runtime.getURL('fonts/amatic-sc-700.woff2'))
+    .then((res) => res.arrayBuffer())
+    .then((buf) => ({ base64: toBase64(buf) }))
+    .catch((err) => { fontCache = null; throw err; });
+  return fontCache;
 }
 
 function safeFilename(name) {
