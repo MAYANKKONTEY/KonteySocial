@@ -194,15 +194,16 @@
           h(
             'form',
             { class: 'search', ref: 'searchForm' },
-            h('input', { type: 'search', ref: 'query', placeholder: 'Search Instagram music', 'aria-label': 'Search Instagram music' }),
-            h('button', { class: 'btn', type: 'submit', ref: 'searchBtn' }, 'Search'),
+            h('input', { type: 'search', ref: 'query', placeholder: 'Type a song name (and artist)', 'aria-label': 'Search Instagram music' }),
+            h('button', { class: 'btn', type: 'submit', ref: 'searchBtn' }, 'Find song'),
           ),
           h(
             'p',
             { class: 'small', ref: 'searchOffNote', hidden: true },
-            'Instagram’s website has no song search for your account, so get the song from a link instead. ',
-            h('button', { class: 'link-btn', type: 'button', ref: 'searchRetry' }, 'Try search again'),
+            'Instagram’s website blocks its song search for your account, so KonteySocial finds reels that use the song and takes it from them. ',
+            h('button', { class: 'link-btn', type: 'button', ref: 'searchRetry' }, 'Try Instagram’s search again'),
           ),
+          h('p', { class: 'small or-line' }, 'Or get the song from a link:'),
           h('button', { class: 'btn', type: 'button', ref: 'useThisReel', hidden: true }, '🎵 Use the song from this reel'),
           h(
             'form',
@@ -1048,25 +1049,37 @@
 
   // ---------------------------------------------------------------- music
 
+  let skipMusicSearch = false;
+  const STEP_NAMES = {
+    '/api/v1/fbsearch/web/top_serp/': 'Looking in search results…',
+    '/api/v1/fbsearch/reels_serp/': 'Looking in reels…',
+    '/api/v1/tags/web_info/': 'Looking in hashtag reels…',
+  };
+
   $.searchForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const query = $.query.value.trim();
     if (!query) return;
     $.searchBtn.disabled = true;
-    setSearchStatus('Searching…');
+    setSearchStatus('Finding the song…');
     try {
-      state.tracks = await api.searchMusic(query);
-      setSearchStatus(state.tracks.length ? '' : `No songs found for "${query}".`);
+      const onStep = (path) => setSearchStatus(STEP_NAMES[path] || 'Looking in hashtag reels…');
+      state.tracks = await api.searchMusic(query, { skipMusicSearch, onStep });
+      if (state.tracks.musicSearchBlocked) setSearchOff(true);
+      const fromReels = state.tracks.some((t) => t.match !== undefined);
+      if (!state.tracks.length) setSearchStatus(`No songs found for "${query}". Try the song name with the artist.`);
+      else if (fromReels) {
+        const good = state.tracks.filter((t) => t.match >= 0.5).length;
+        setSearchStatus(
+          good
+            ? `Found ${state.tracks.length} song${state.tracks.length === 1 ? '' : 's'} in reels. Best match first — press ▶ to check it’s the right one.`
+            : `No exact match for "${query}". These songs come from reels that match it — press ▶ to check, or add the artist name.`,
+        );
+      } else setSearchStatus('');
     } catch (err) {
       state.tracks = [];
-      if (err?.searchUnavailable) {
-        // Not a bug we can fix from the web: remember it, and lead with the link box from now on.
-        setSearchOff(true);
-        setSearchStatus('No song search on Instagram’s website for your account. Paste a reel link that uses the song below (or use “My own audio”).', true);
-        $.reelLink.focus();
-      } else {
-        setSearchStatus(err?.isAuth ? explain(err) : `Search failed: ${err.message}`, true);
-      }
+      if (err?.musicSearchBlocked) setSearchOff(true);
+      setSearchStatus(err?.isAuth ? explain(err) : err?.musicSearchBlocked || skipMusicSearch ? err.message.replace(/ \(\/api.*$/, '') : `Search failed: ${err.message}`, true);
       IGDU.debug.note('music search', err);
     } finally {
       $.searchBtn.disabled = false;
@@ -1074,11 +1087,11 @@
     }
   });
 
-  // Remembered for 7 days: when Instagram's website has no music search for this account,
-  // hide the search box and lead with the link box. "Try search again" undoes it.
+  // Remembered for 7 days: when Instagram's website blocks its music search for this account,
+  // skip it and go straight to finding reels that use the song. "Try … again" undoes it.
   const SEARCH_OFF_MS = 7 * 24 * 3600 * 1000;
   function applySearchOff(off) {
-    $.searchForm.hidden = off;
+    skipMusicSearch = off;
     $.searchOffNote.hidden = !off;
   }
   function setSearchOff(off) {
@@ -1189,6 +1202,7 @@
             { class: 'meta' },
             h('div', { class: 'title' }, track.explicit ? `${track.title} 🅴` : track.title),
             h('div', { class: 'artist' }, [track.artist, track.durationMs ? fmtTime(track.durationMs) : ''].filter(Boolean).join(' · ')),
+            track.fromUser ? h('div', { class: 'artist from' }, `from a reel by @${track.fromUser}`) : null,
           ),
           h(
             'div',
@@ -1203,6 +1217,7 @@
 
   function selectTrack(track) {
     state.music = { track, startMs: track.highlightsMs[0] || 0 };
+    setSearchStatus(`Using “${track.title}”${track.artist ? ` by ${track.artist}` : ''}.`);
     render();
     renderTracks();
   }

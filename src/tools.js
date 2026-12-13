@@ -208,7 +208,14 @@
           track = good.tracks[0];
           return ['ok', detail];
         }
-        return ['warn', `Blocked on the web (use “paste a reel link” instead). ${detail}`];
+        return ['warn', `Blocked on the web (song names are found through reels instead). ${detail}`];
+      });
+
+      await tryStep('Find song by name (through reels)', async () => {
+        const found = await api.findSongsByName('Kesariya Arijit Singh');
+        if (!track) track = found[0];
+        const best = found[0];
+        return [best.match >= 0.5 ? 'ok' : 'warn', `${found.length} songs; best: “${best.title}” by ${best.artist || '?'}${best.fromUser ? ` (reel by @${best.fromUser})` : ''}`];
       });
 
       const link = r.dReel.value.trim();

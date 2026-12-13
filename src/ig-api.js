@@ -571,7 +571,34 @@
     return out;
   }
 
-  async function searchMusic(query) {
+  /**
+   * Song search. Tries Instagram's music search first; if the website blocks it (common),
+   * it finds reels that match the name and takes their songs. `skipMusicSearch` jumps
+   * straight to the reel way when we already know the music search is blocked.
+   */
+  async function searchMusic(query, { skipMusicSearch = false, onStep } = {}) {
+    if (!skipMusicSearch) {
+      try {
+        const tracks = await musicSearchOnly(query);
+        if (tracks.length) return tracks;
+      } catch (err) {
+        if (!err.searchUnavailable) throw err;
+        try {
+          const found = await findSongsByName(query, { onStep });
+          found.musicSearchBlocked = true;
+          return found;
+        } catch (err2) {
+          if (err2.isAuth) throw err2;
+          err2.searchUnavailable = true;
+          err2.musicSearchBlocked = true;
+          throw err2;
+        }
+      }
+    }
+    return findSongsByName(query, { onStep });
+  }
+
+  async function musicSearchOnly(query) {
     const attempts = musicSearchAttempts(query);
     const errors = [];
     const statuses = [];
@@ -593,6 +620,125 @@
     const err = new IgError(`Instagram's website has no song search for this account. (${errors.join('; ')})`, { status: same });
     err.searchUnavailable = true;
     throw err;
+  }
+
+  // ------------------------------------------------- songs by name (via reels)
+
+  /**
+   * Walks any Instagram response and collects songs from the reels inside it.
+   * A reel keeps its song in clips_metadata.music_info.music_asset_info; we also note
+   * the reel's code so we can ask for its full info when the search result is trimmed.
+   */
+  function collectSongsFromAnything(data, out = { tracks: [], codes: [] }) {
+    const seenObj = new Set();
+    let budget = 20000;
+    const walk = (node, depth) => {
+      if (!node || typeof node !== 'object' || depth > 14 || budget-- <= 0 || seenObj.has(node)) return;
+      seenObj.add(node);
+      if (Array.isArray(node)) {
+        for (const x of node) walk(x, depth + 1);
+        return;
+      }
+      if (node.code && (node.clips_metadata || node.product_type === 'clips' || node.media_type === 2)) {
+        const cm = node.clips_metadata || {};
+        const info = cm.music_info?.music_asset_info || node.music_metadata?.music_info?.music_asset_info;
+        const track = normalizeTrack(info);
+        const by = node.user?.username || node.owner?.username || '';
+        if (track) out.tracks.push({ ...track, fromReel: node.code, fromUser: by });
+        else if (!cm.original_sound_info && cm.audio_type !== 'original_sounds') out.codes.push(String(node.code));
+      } else if (node.music_asset_info) {
+        const track = normalizeTrack(node.music_asset_info);
+        if (track) out.tracks.push(track);
+      } else if (node.audio_asset_id && (node.progressive_download_url || node.fast_start_progressive_download_url)) {
+        const track = normalizeTrack(node);
+        if (track) out.tracks.push(track);
+      }
+      for (const key of Object.keys(node)) {
+        const v = node[key];
+        if (v && typeof v === 'object') walk(v, depth + 1);
+      }
+    };
+    walk(data, 0);
+    return out;
+  }
+
+  function songWords(text) {
+    return String(text || '')
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .split(' ')
+      .filter((w) => w.length > 1);
+  }
+
+  /** How well a song matches what the user typed: share of typed words found in title + artist. */
+  function songScore(track, query) {
+    const q = songWords(query);
+    if (!q.length) return 0;
+    const hay = new Set(songWords(`${track.title} ${track.artist}`));
+    return q.filter((w) => hay.has(w)).length / q.length;
+  }
+
+  /** Places on Instagram's website where reels for a typed name can show up. */
+  function reelSearchAttempts(query) {
+    const sessionId = crypto.randomUUID();
+    const tag = songWords(query).join('');
+    const list = [
+      ['/api/v1/fbsearch/web/top_serp/', { enable_metadata: 'true', query, search_session_id: sessionId }],
+      ['/api/v1/fbsearch/reels_serp/', { query, search_session_id: sessionId }],
+    ];
+    if (tag && tag.length <= 60) {
+      list.push(['/api/v1/tags/web_info/', { tag_name: tag }]);
+      list.push([`/api/v1/tags/${encodeURIComponent(tag)}/sections/`, { tab: 'clips', surface: 'grid', include_persistent: '0' }, 'POST']);
+    }
+    return list;
+  }
+
+  /**
+   * "Type a song name, get the song": when the music search is blocked, look for reels that
+   * match the name and take the song they use. Returns tracks, best match first.
+   */
+  async function findSongsByName(query, { onStep } = {}) {
+    const found = { tracks: [], codes: [] };
+    const problems = [];
+    for (const [path, params, method] of reelSearchAttempts(query)) {
+      onStep?.(path);
+      try {
+        const data = method === 'POST' ? await request(path, { method, form: params }) : await request(path, { query: params });
+        collectSongsFromAnything(data, found);
+      } catch (err) {
+        if (err.isAuth) throw err;
+        problems.push(`${path} → ${err.message}`);
+        IGDU.debug?.note('song by name', err);
+      }
+      if (uniqueTracks(found.tracks).filter((t) => songScore(t, query) >= 0.5).length >= 3) break;
+    }
+    // Search results often leave out the song file: open a few reels to read their song.
+    if (uniqueTracks(found.tracks).length < 3) {
+      for (const code of [...new Set(found.codes)].slice(0, 6)) {
+        try {
+          const t = await getReelSong(code);
+          found.tracks.push({ ...t, fromReel: code });
+        } catch {
+          /* original sound or private: skip */
+        }
+      }
+    }
+    const tracks = uniqueTracks(found.tracks)
+      .map((t) => ({ t, s: songScore(t, query) }))
+      .sort((a, b) => b.s - a.s)
+      .map(({ t, s }) => ({ ...t, match: s }));
+    if (!tracks.length) {
+      const why = problems.length ? ` (${problems.join('; ')})` : '';
+      throw new IgError(`Couldn't find a reel that uses "${query}". Try the song name with the artist, or paste a reel link that uses it.${why}`, { status: 0 });
+    }
+    return tracks.slice(0, 20);
+  }
+
+  function uniqueTracks(list) {
+    const seen = new Set();
+    return list.filter((t) => t && !seen.has(t.id) && seen.add(t.id));
   }
 
   // ------------------------------------------------------------ people
@@ -1187,6 +1333,8 @@
     reelsMedia,
     publishJob,
     searchMusic,
+    musicSearchOnly,
+    findSongsByName,
     searchUsers,
     getUser,
     getMedia,
@@ -1208,6 +1356,8 @@
       storyMusicFields,
       storyStickerFields,
       normalizeTrack,
+      collectSongsFromAnything,
+      songScore,
       dashBaseUrl,
       toFormValues,
       normalizeMedia,

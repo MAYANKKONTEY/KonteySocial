@@ -155,6 +155,8 @@
     .track .meta { min-width: 0; }
     .track .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track .artist { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track .artist.from { font-size: 11px; opacity: .85; }
+    .music .or-line { margin: 10px 0 4px; }
     .track .actions { display: flex; gap: 4px; }
     .track .actions button, .pill { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600; }
     .selected-track { display: flex; flex-direction: column; gap: 8px; }
