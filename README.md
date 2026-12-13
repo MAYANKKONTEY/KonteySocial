@@ -8,7 +8,7 @@
 A free Chrome extension with no account, no server and no paid plan.</p>
 
 <p>
-<img src="https://img.shields.io/badge/version-1.6.7-ff7b00" alt="Version 1.6.7">
+<img src="https://img.shields.io/badge/version-1.6.8-ff7b00" alt="Version 1.6.8">
 <img src="https://img.shields.io/badge/Chrome-126%2B-ffa200?logo=googlechrome&logoColor=white" alt="Chrome 126 or newer">
 <img src="https://img.shields.io/badge/Manifest-V3-8b5e34" alt="Manifest V3">
 <img src="https://img.shields.io/badge/JavaScript-no%20libraries-583101?logo=javascript&logoColor=white" alt="JavaScript, no libraries">
@@ -124,14 +124,16 @@ Edited videos are re-rendered in real time, so a 30 s clip takes about 30 s. Kee
 
 #### Music
 
-There are three ways to add a song. Use whichever works for you.
+There is **one box** in the Music section: type a song name **or** paste a link, then click **Get song**.
 
-1. **🎵 Type a song name:** type the song (add the artist for a better match) and click **Find song**. KonteySocial first tries Instagram's music search. For many accounts Instagram's **website blocks that search** (it answers "Page Not Found"; only the phone app can search). Then KonteySocial looks for **reels that use the song** (Instagram search results and hashtag reels) and lists the songs those reels use, best match first, with "from a reel by @name". Press **▶** to check it's the right song, then **Use**. It remembers the block for 7 days and goes straight to reels (**Try Instagram's search again** undoes this). Reels with an "original sound" are skipped. If nothing is found, use way 2.
-2. **🎵 Song from a link** (the way that works on the web): paste a link in **“Paste a reel link or a song page link”** and click **Get song**. It works like the app's **Use audio** button.
-   - **A reel that uses the song** (the song name shows under the username): on Instagram, open the reel → share ➤ → **Copy link**.
+1. **🎵 Type a song name** (add the artist for a better match). KonteySocial first tries Instagram's music search. For many accounts Instagram's **website blocks that search** (it answers "Page Not Found"; only the phone app can search). Then KonteySocial looks for **reels that use the song** (Instagram search results and hashtag reels) and lists the sounds those reels use, best match first, with "from a reel by @name". Press **▶** to check it's the right one, then **Use**. The block is remembered for 7 days, so later searches go straight to reels.
+2. **🔗 Paste a link.** It works like the app's **Use audio** button.
+   - **A reel that plays the song:** on Instagram, open the reel → share ➤ → **Copy link**.
    - **A song page** (`instagram.com/reels/audio/…`): tap the song name on any reel → share → **Copy link**.
-   - If you have the reel or song page open, just click **Use the song from this reel / page**.
-3. **📁 My own audio:** choose an MP3, M4A or WAV file from your computer (up to 30 MB). It's mixed into the video, but Instagram won't show a song name, and it may mute videos with copyrighted songs it recognises.
+   - If you have the reel or song page open, just click **Use the sound from this reel / page**.
+3. **📁 My own audio:** choose an MP3, M4A or WAV file from your computer (up to 30 MB).
+
+**Library song or original sound?** A song from Instagram's music library is mixed in **and** tagged (the song name shows on your post). An **original sound** (audio someone recorded or uploaded, shown as "Original audio" or "@name · original sound") is taken from the reel and **mixed in only**: Instagram won't show a song name for it, the same as your own audio file. Instagram may mute videos with copyrighted songs it recognises.
 
 Then choose where the song starts (slider or **Highlight** buttons), press **▶ Preview**, and set how loud the video's own sound is.
 
@@ -248,7 +250,7 @@ It only uses numbers Instagram shows on posts. Posts that hide their like count 
 <summary><b>Tools</b></summary>
 <br>
 
-- **🩺 Check what works:** tests each part on your real account without posting, following or deleting anything: login, profiles, your posts and reels, one post's details, downloading a file, the followers list, highlights, people/hashtag/place search, video recording, music search, finding a song by name through reels, getting a song from a reel (paste a reel link that shows a song name), downloading and decoding the song, and **a carousel with music**: it renders 2 photo slides with the song, checks the sound is in them, and uploads them to Instagram like a carousel would, without publishing (unpublished uploads aren't shown anywhere). Click **📋 Copy report** and send it when asking for help: it also lists the last 20 problems the panel showed you (time, where, short message — no cookies or tokens). These handled problems are not printed as warnings, so Chrome's **Errors** button on the extension card only shows real crashes. The panel header shows which version is running (for example **v1.6.7**). When a post fails, Create also shows a red **Details** line with Instagram's exact answer and a **📋 Copy error report** button (version, tab, music mode, every step and Instagram's answer).
+- **🩺 Check what works:** tests each part on your real account without posting, following or deleting anything: login, profiles, your posts and reels, one post's details, downloading a file, the followers list, highlights, people/hashtag/place search, video recording, music search, finding a song by name through reels, getting a song from a reel (paste a reel link that shows a song name), downloading and decoding the song, and **a carousel with music**: it renders 2 photo slides with the song, checks the sound is in them, and uploads them to Instagram like a carousel would, without publishing (unpublished uploads aren't shown anywhere). Click **📋 Copy report** and send it when asking for help: it also lists the last 20 problems the panel showed you (time, where, short message — no cookies or tokens). These handled problems are not printed as warnings, so Chrome's **Errors** button on the extension card only shows real crashes. The panel header shows which version is running (for example **v1.6.8**). When a post fails, Create also shows a red **Details** line with Instagram's exact answer and a **📋 Copy error report** button (version, tab, music mode, every step and Instagram's answer).
 
 - **👥 Followers check** (your account only): lists who doesn't follow you back and fans you don't follow back. Run it again later to see who **unfollowed** you and who's **new**. **Export CSV** saves the full list. It reads slowly (one page every 1.5 s) and **never unfollows anyone for you**: mass unfollowing is the fastest way to get an account limited. Accounts over 10,000 followers are only partly scanned.
 - **💬 Text templates:** save replies and captions. Click into an Instagram chat box, then **Insert in chat**.

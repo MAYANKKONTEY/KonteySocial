@@ -194,28 +194,11 @@
           h(
             'form',
             { class: 'search', ref: 'searchForm' },
-            h('input', { type: 'search', ref: 'query', placeholder: 'Type a song name (and artist)', 'aria-label': 'Search Instagram music' }),
-            h('button', { class: 'btn', type: 'submit', ref: 'searchBtn' }, 'Find song'),
+            h('input', { type: 'search', ref: 'query', placeholder: 'Song name, or paste a reel link', 'aria-label': 'Song name or reel link' }),
+            h('button', { class: 'btn', type: 'submit', ref: 'searchBtn' }, 'Get song'),
           ),
-          h(
-            'p',
-            { class: 'small', ref: 'searchOffNote', hidden: true },
-            'Instagram’s website blocks its song search for your account, so KonteySocial finds reels that use the song and takes it from them. ',
-            h('button', { class: 'link-btn', type: 'button', ref: 'searchRetry' }, 'Try Instagram’s search again'),
-          ),
-          h('p', { class: 'small or-line' }, 'Or get the song from a link:'),
-          h('button', { class: 'btn', type: 'button', ref: 'useThisReel', hidden: true }, '🎵 Use the song from this reel'),
-          h(
-            'form',
-            { class: 'search', ref: 'reelForm' },
-            h('input', { type: 'search', ref: 'reelLink', placeholder: 'Paste a reel link or a song page link', 'aria-label': 'Reel or song page link to take the song from' }),
-            h('button', { class: 'btn', type: 'submit', ref: 'reelBtn' }, 'Get song'),
-          ),
-          h(
-            'p',
-            { class: 'small' },
-            'How: on Instagram, open a reel that uses the song → share ➤ → Copy link. Or tap the song name → share → Copy link. Paste it here.',
-          ),
+          h('button', { class: 'btn', type: 'button', ref: 'useThisReel', hidden: true }, '🎵 Use the sound from this reel'),
+          h('p', { class: 'small' }, 'Type the song and artist, or paste a reel / song page link (share ➤ → Copy link). Works with song names and original sounds.'),
         ),
         h(
           'div',
@@ -575,7 +558,7 @@
     log.action('📋 Copy error report', () => {
       const lines = [
         `KonteySocial ${chrome.runtime.getManifest?.().version || '?'} · ${navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] || 'Chrome ?'} · ${navigator.platform}`,
-        `Tab: ${state.tab} · items: ${state.items.map((it) => it.kind).join(', ') || 'none'} · music: ${state.music ? (state.music.track.own ? 'own audio' : 'Instagram song') : 'none'}${state.tab === 'carousel' && state.music ? ` (${state.carouselMusic})` : ''}`,
+        `Tab: ${state.tab} · items: ${state.items.map((it) => it.kind).join(', ') || 'none'} · music: ${state.music ? (state.music.track.original ? 'original sound' : state.music.track.own ? 'own audio' : 'Instagram song') : 'none'}${state.tab === 'carousel' && state.music ? ` (${state.carouselMusic})` : ''}`,
         `Recorder: ${media.pickRecorderMime() || 'none'}`,
         '',
         'Steps:',
@@ -1049,94 +1032,86 @@
 
   // ---------------------------------------------------------------- music
 
+  // One box: a link gets the sound from that reel or song page; anything else is a song name.
+  // When Instagram's website blocks its music search, that's remembered for 7 days and the
+  // search goes straight to finding reels that use the song.
+  const SEARCH_OFF_MS = 7 * 24 * 3600 * 1000;
   let skipMusicSearch = false;
+  IGDU.store
+    .get('musicSearchOff')
+    .then((at) => (skipMusicSearch = Boolean(at) && Date.now() - at < SEARCH_OFF_MS))
+    .catch(() => {});
   const STEP_NAMES = {
     '/api/v1/fbsearch/web/top_serp/': 'Looking in search results…',
     '/api/v1/fbsearch/reels_serp/': 'Looking in reels…',
-    '/api/v1/tags/web_info/': 'Looking in hashtag reels…',
   };
 
-  $.searchForm.addEventListener('submit', async (e) => {
+  $.searchForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const query = $.query.value.trim();
-    if (!query) return;
-    $.searchBtn.disabled = true;
+    const text = $.query.value.trim();
+    if (!text) return;
+    if (/instagram\.com\//i.test(text) || /^https?:\/\//i.test(text)) useReelSong(text);
+    else findSong(text);
+  });
+  $.useThisReel.addEventListener('click', () => useReelSong(location.href));
+
+  function busy(on) {
+    $.searchBtn.disabled = on;
+    $.useThisReel.disabled = on;
+  }
+
+  async function findSong(query) {
+    busy(true);
     setSearchStatus('Finding the song…');
     try {
       const onStep = (path) => setSearchStatus(STEP_NAMES[path] || 'Looking in hashtag reels…');
-      state.tracks = await api.searchMusic(query, { skipMusicSearch, onStep });
-      if (state.tracks.musicSearchBlocked) setSearchOff(true);
-      const fromReels = state.tracks.some((t) => t.match !== undefined);
-      if (!state.tracks.length) setSearchStatus(`No songs found for "${query}". Try the song name with the artist.`);
-      else if (fromReels) {
-        const good = state.tracks.filter((t) => t.match >= 0.5).length;
-        setSearchStatus(
-          good
-            ? `Found ${state.tracks.length} song${state.tracks.length === 1 ? '' : 's'} in reels. Best match first — press ▶ to check it’s the right one.`
-            : `No exact match for "${query}". These songs come from reels that match it — press ▶ to check, or add the artist name.`,
-        );
-      } else setSearchStatus('');
+      const tracks = await api.searchMusic(query, { skipMusicSearch, onStep });
+      if (tracks.musicSearchBlocked) {
+        skipMusicSearch = true;
+        IGDU.store.set('musicSearchOff', Date.now()).catch(() => {});
+      }
+      state.tracks = tracks;
+      const fromReels = tracks.some((t) => t.match !== undefined);
+      if (!tracks.length) setSearchStatus(`No songs found for "${query}". Try the song name with the artist.`);
+      else if (!fromReels) setSearchStatus('');
+      else if (tracks.some((t) => t.match >= 0.5))
+        setSearchStatus(`Found ${tracks.length} from reels, best match first. Press ▶ to check it’s the right one, then Use.`);
+      else setSearchStatus(`No exact match for "${query}". These come from reels that match it — press ▶ to check, or add the artist name.`);
     } catch (err) {
       state.tracks = [];
-      if (err?.musicSearchBlocked) setSearchOff(true);
-      setSearchStatus(err?.isAuth ? explain(err) : err?.musicSearchBlocked || skipMusicSearch ? err.message.replace(/ \(\/api.*$/, '') : `Search failed: ${err.message}`, true);
+      if (err?.musicSearchBlocked) {
+        skipMusicSearch = true;
+        IGDU.store.set('musicSearchOff', Date.now()).catch(() => {});
+      }
+      setSearchStatus(err?.isAuth ? explain(err) : err.message.replace(/ \(\/api.*$/, ''), true);
       IGDU.debug.note('music search', err);
     } finally {
-      $.searchBtn.disabled = false;
+      busy(false);
       renderTracks();
     }
-  });
-
-  // Remembered for 7 days: when Instagram's website blocks its music search for this account,
-  // skip it and go straight to finding reels that use the song. "Try … again" undoes it.
-  const SEARCH_OFF_MS = 7 * 24 * 3600 * 1000;
-  function applySearchOff(off) {
-    skipMusicSearch = off;
-    $.searchOffNote.hidden = !off;
   }
-  function setSearchOff(off) {
-    applySearchOff(off);
-    IGDU.store.set('musicSearchOff', off ? Date.now() : 0).catch(() => {});
-  }
-  IGDU.store
-    .get('musicSearchOff')
-    .then((at) => applySearchOff(Boolean(at) && Date.now() - at < SEARCH_OFF_MS))
-    .catch(() => {});
-  $.searchRetry.addEventListener('click', () => {
-    setSearchOff(false);
-    setSearchStatus('');
-    $.query.focus();
-  });
 
-  // Song from a reel or a song page (works even when search is blocked: it reads the music info).
+  // Sound from a reel or a song page: a library song is tagged; an original sound is mixed in.
   async function useReelSong(link) {
     const target = parseMusicLink(link);
     if (!target) {
-      setSearchStatus('Paste a reel link (instagram.com/reel/…) or a song page link (instagram.com/reels/audio/…).', true);
+      setSearchStatus('That link isn’t a reel or song page. Paste instagram.com/reel/… or instagram.com/reels/audio/…, or type a song name.', true);
       return;
     }
-    $.reelBtn.disabled = true;
-    $.useThisReel.disabled = true;
-    setSearchStatus('Getting the song…');
+    busy(true);
+    setSearchStatus('Getting the sound…');
     try {
       const track = target.kind === 'audio' ? await api.getAudioPageSong(target.id) : await api.getReelSong(target.code);
       state.tracks = [track, ...state.tracks.filter((t) => t.id !== track.id)];
       selectTrack(track);
-      setSearchStatus(`Using “${track.title}”${track.artist ? ` by ${track.artist}` : ''}.`);
-      $.reelLink.value = '';
+      $.query.value = '';
     } catch (err) {
       setSearchStatus(explain(err), true);
+      IGDU.debug.note('song from link', err);
     } finally {
-      $.reelBtn.disabled = false;
-      $.useThisReel.disabled = false;
+      busy(false);
     }
   }
-
-  $.reelForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    useReelSong($.reelLink.value);
-  });
-  $.useThisReel.addEventListener('click', () => useReelSong(location.href));
 
   // The user's own audio file.
   const OWN_AUDIO_MAX = 30 * 1024 * 1024;
@@ -1200,7 +1175,7 @@
           h(
             'div',
             { class: 'meta' },
-            h('div', { class: 'title' }, track.explicit ? `${track.title} 🅴` : track.title),
+            h('div', { class: 'title' }, track.explicit ? `${track.title} 🅴` : track.title, track.original ? h('span', { class: 'orig' }, ' · original sound') : null),
             h('div', { class: 'artist' }, [track.artist, track.durationMs ? fmtTime(track.durationMs) : ''].filter(Boolean).join(' · ')),
             track.fromUser ? h('div', { class: 'artist from' }, `from a reel by @${track.fromUser}`) : null,
           ),
@@ -1217,7 +1192,10 @@
 
   function selectTrack(track) {
     state.music = { track, startMs: track.highlightsMs[0] || 0 };
-    setSearchStatus(`Using “${track.title}”${track.artist ? ` by ${track.artist}` : ''}.`);
+    setSearchStatus(
+      `Using “${track.title}”${track.artist ? ` by ${track.artist}` : ''}.` +
+        (track.original ? ' It’s an original sound, so it’s mixed into the video (Instagram won’t show a song name).' : ''),
+    );
     render();
     renderTracks();
   }
@@ -1259,14 +1237,14 @@
     }
     else if (tab === 'post' && first?.kind === 'image' && !state.photoAsVideo)
       $.musicNote.textContent = 'The song is attached as Instagram music info only. If it doesn’t show, tick “Turn the photo into a video”.';
-    else $.musicNote.textContent = own ? 'Your song is mixed into the video. Rendering runs in real time.' : 'The song is mixed into the video and tagged as Instagram music. Rendering runs in real time.';
+    else $.musicNote.textContent = own ? 'This sound is mixed into the video (no Instagram song name). Rendering runs in real time.' : 'The song is mixed into the video and tagged as Instagram music. Rendering runs in real time.';
 
     $.musicSrc.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.src === state.musicSource)));
     $.igBox.hidden = state.musicSource !== 'ig';
     $.ownBox.hidden = state.musicSource !== 'own';
     $.tracks.hidden = state.musicSource !== 'ig';
     $.useThisReel.hidden = !/^\/(reel|reels)\//.test(location.pathname);
-    $.useThisReel.textContent = /\/reels?\/audio\//.test(location.pathname) ? '🎵 Use the song from this page' : '🎵 Use the song from this reel';
+    $.useThisReel.textContent = /\/reels?\/audio\//.test(location.pathname) ? '🎵 Use the sound from this page' : '🎵 Use the sound from this reel';
 
     const music = state.music;
     $.selected.hidden = !music;
@@ -1405,10 +1383,10 @@
       }
     }
     if (state.music?.track.own && tab === 'carousel' && state.carouselMusic !== 'mix') {
-      return 'Your own audio needs “Mix the song into every slide”.';
+      return 'This sound can only be mixed in: choose “Mix the song into every slide”.';
     }
     if (state.music?.track.own && tab === 'post' && items[0].kind === 'image' && !state.photoAsVideo) {
-      return 'Your own audio needs “Turn the photo into a video” ticked.';
+      return 'This sound can only be mixed in: tick “Turn the photo into a video”.';
     }
     const mayRender = items.some((it) => it.kind === 'video') || state.music || needsPhotoVideo();
     if (mayRender && !media.canRenderMp4() && (state.music || needsPhotoVideo() || items.some((it) => it.kind === 'video' && !media.isNeutralEdits(it.edits)))) {
@@ -1883,7 +1861,7 @@
     $.seconds.value = String(d.photoSeconds);
     $.secondsLabel.textContent = `${d.photoSeconds} s`;
     state.music = d.music;
-    state.musicSource = d.musicSource || (d.music?.track.own ? 'own' : 'ig');
+    state.musicSource = d.musicSource || (d.music?.track.own && !d.music.track.original ? 'own' : 'ig');
     state.photoAsVideo = d.photoAsVideo ?? true;
     $.photoAsVideo.checked = state.photoAsVideo;
     state.carouselMusic = d.carouselMusic === 'tag' ? 'tag' : 'mix';
@@ -1906,7 +1884,7 @@
       createLog.log('Opened as a draft. Schedule it again when you are done.');
     }
     state.draftId = rec.id;
-    if (state.music && !state.music.track.own) state.tracks = [state.music.track];
+    if (state.music && (!state.music.track.own || state.music.track.original)) state.tracks = [state.music.track];
     updateCount();
     renderTracks();
     renderLocation();

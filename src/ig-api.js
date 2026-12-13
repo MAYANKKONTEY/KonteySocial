@@ -509,6 +509,32 @@
     };
   }
 
+  /**
+   * An "original sound" (audio someone recorded or uploaded, not in Instagram's music library).
+   * It can't be tagged as Instagram music, but its audio file can be mixed into the video,
+   * so it is treated like your own audio file.
+   */
+  function normalizeOriginalSound(o, by = '') {
+    if (!o || typeof o !== 'object') return null;
+    const audioUrl = o.progressive_download_url || o.fast_start_progressive_download_url || dashBaseUrl(o.dash_manifest);
+    if (!audioUrl || !/^https:\/\//.test(audioUrl)) return null;
+    const user = o.ig_artist?.username || by;
+    return {
+      id: `orig-${o.audio_asset_id || o.original_media_id || audioUrl.split('?')[0]}`,
+      own: true,
+      original: true,
+      clusterId: '',
+      canonicalId: '',
+      title: o.original_audio_title && !/^original audio$/i.test(o.original_audio_title) ? o.original_audio_title : 'Original audio',
+      artist: user ? `@${user}` : 'Original sound',
+      coverUrl: o.ig_artist?.profile_pic_url || '',
+      audioUrl,
+      durationMs: Number(o.duration_in_ms) || 0,
+      highlightsMs: [],
+      explicit: false,
+    };
+  }
+
   function extractTracks(data) {
     const items = data.items || data.audio_assets || data.tracks || data.results || [];
     const seen = new Set();
@@ -644,7 +670,8 @@
         const info = cm.music_info?.music_asset_info || node.music_metadata?.music_info?.music_asset_info;
         const track = normalizeTrack(info);
         const by = node.user?.username || node.owner?.username || '';
-        if (track) out.tracks.push({ ...track, fromReel: node.code, fromUser: by });
+        const orig = track ? null : normalizeOriginalSound(cm.original_sound_info, by);
+        if (track || orig) out.tracks.push({ ...(track || orig), fromReel: node.code, fromUser: by });
         else if (!cm.original_sound_info && cm.audio_type !== 'original_sounds') out.codes.push(String(node.code));
       } else if (node.music_asset_info) {
         const track = normalizeTrack(node.music_asset_info);
@@ -727,7 +754,8 @@
     }
     const tracks = uniqueTracks(found.tracks)
       .map((t) => ({ t, s: songScore(t, query) }))
-      .sort((a, b) => b.s - a.s)
+      .filter(({ t, s }) => !t.original || s >= 0.5)
+      .sort((a, b) => b.s - a.s || Number(Boolean(a.t.original)) - Number(Boolean(b.t.original)))
       .map(({ t, s }) => ({ ...t, match: s }));
     if (!tracks.length) {
       const why = problems.length ? ` (${problems.join('; ')})` : '';
@@ -954,10 +982,12 @@
     const track = normalizeTrack(info);
     if (track) return track;
     if (cm.original_sound_info || cm.audio_type === 'original_sounds') {
+      const orig = normalizeOriginalSound(cm.original_sound_info, m.user?.username);
+      if (orig) return orig;
       const by = cm.original_sound_info?.ig_artist?.username;
-      throw new IgError(`This reel uses an original sound${by ? ` by @${by}` : ''}, not a song from Instagram's music library. Pick a reel that shows a song name.`);
+      throw new IgError(`This reel uses an original sound${by ? ` by @${by}` : ''} and Instagram didn't give its audio file. Try another reel with the song, or “My own audio”.`);
     }
-    throw new IgError("That post has no Instagram song. Paste a reel that shows a song name under the username.");
+    throw new IgError("That post has no sound to take. Paste a reel that plays the song.");
   }
 
   /**
@@ -979,8 +1009,8 @@
     const track = normalizeTrack(meta.music_info?.music_asset_info);
     if (track) return track;
     if (meta.original_sound_info) {
-      const by = meta.original_sound_info.ig_artist?.username;
-      throw new IgError(`That page is an original sound${by ? ` by @${by}` : ''}, not a song from Instagram's music library. Pick a song page that shows a song name.`);
+      const orig = normalizeOriginalSound(meta.original_sound_info);
+      if (orig) return orig;
     }
     const reels = (data.items || []).map((x) => x.media || x).filter((m) => m && m.code);
     for (const m of reels.slice(0, 3)) {
@@ -1356,6 +1386,7 @@
       storyMusicFields,
       storyStickerFields,
       normalizeTrack,
+      normalizeOriginalSound,
       collectSongsFromAnything,
       songScore,
       dashBaseUrl,
