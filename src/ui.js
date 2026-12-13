@@ -350,7 +350,7 @@
   const root = h(
     'div',
     { class: 'root', ref: 'root' },
-    h('button', { class: 'launcher', type: 'button', ref: 'launcher', title: 'Open KonteySocial', 'aria-label': 'Open KonteySocial' }, '+'),
+    h('button', { class: 'launcher', type: 'button', ref: 'launcher', title: 'Open KonteySocial', 'aria-label': 'Open KonteySocial' }, h('span', { class: 'launcher-cat', 'aria-hidden': 'true' })),
     h(
       'aside',
       { class: 'panel', ref: 'panel', role: 'dialog', 'aria-label': 'KonteySocial', hidden: true },
