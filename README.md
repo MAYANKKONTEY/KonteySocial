@@ -8,7 +8,7 @@
 A free Chrome extension with no account, no server and no paid plan.</p>
 
 <p>
-<img src="https://img.shields.io/badge/version-1.6.9-ff7b00" alt="Version 1.6.9">
+<img src="https://img.shields.io/badge/version-1.7.0-ff7b00" alt="Version 1.7.0">
 <img src="https://img.shields.io/badge/Chrome-126%2B-ffa200?logo=googlechrome&logoColor=white" alt="Chrome 126 or newer">
 <img src="https://img.shields.io/badge/Manifest-V3-8b5e34" alt="Manifest V3">
 <img src="https://img.shields.io/badge/JavaScript-no%20libraries-583101?logo=javascript&logoColor=white" alt="JavaScript, no libraries">
@@ -45,7 +45,7 @@ Posting, planning and checking results often means jumping between your phone, y
 - **View predictor:** an estimate before you post, checked against the real number 48 hours later.
 - **Viral Radar and Reel Analyzer:** find outlier reels in your niche and see why they work.
 - **Insights:** engagement rate and the best day and time to post.
-- **Reshare and download:** credit the creator on your story, or save media for personal use.
+- **Reshare and download:** put a post, reel or story (one that mentions you) on your story with credit, or save media for personal use.
 - **Tools:** follower check with CSV export, text templates and a cleaner feed. It never follows or unfollows for you.
 
 ## Quick start
@@ -203,6 +203,11 @@ This works like the app's send button → **Add to story**.
 
 The story shows the post as a card that names the creator. It is sent as a reshare sticker that links back to the original. If the creator has turned off resharing, the button is disabled.
 
+**Share a story to your story:**
+1. Paste a story link (`instagram.com/stories/name/123…/`) in **Reshare**, or open the story and then open **Reshare** (the link is filled in), and click **Load**.
+2. Instagram's rule: you can reshare a story that **mentions you**, or your own story. KonteySocial checks this and blocks other stories.
+3. Click **Open in Create → Story**. The photo or video opens in Create → Story with the creator **@mentioned** as credit. Add music, text or a link if you like, then press **Share**.
+
 </details>
 
 <details>
@@ -250,7 +255,7 @@ It only uses numbers Instagram shows on posts. Posts that hide their like count 
 <summary><b>Tools</b></summary>
 <br>
 
-- **🩺 Check what works:** tests each part on your real account without posting, following or deleting anything: login, profiles, your posts and reels, one post's details, downloading a file, the followers list, highlights, people/hashtag/place search, video recording, music search, finding a song by name through reels, getting a song from a reel (paste a reel link that shows a song name), downloading and decoding the song, and **a carousel with music**: it renders 2 photo slides with the song, checks the sound is in them, and uploads them to Instagram like a carousel would, without publishing (unpublished uploads aren't shown anywhere). Click **📋 Copy report** and send it when asking for help: it also lists the last 20 problems the panel showed you (time, where, short message — no cookies or tokens). These handled problems are not printed as warnings, so Chrome's **Errors** button on the extension card only shows real crashes. The panel header shows which version is running (for example **v1.6.9**). When a post fails, Create also shows a red **Details** line with Instagram's exact answer and a **📋 Copy error report** button (version, tab, music mode, every step and Instagram's answer).
+- **🩺 Check what works:** tests each part on your real account without posting, following or deleting anything: login, profiles, your posts and reels, one post's details, downloading a file, the followers list, highlights, people/hashtag/place search, video recording, music search, finding a song by name through reels, getting a song from a reel (paste a reel link that shows a song name), downloading and decoding the song, and **a carousel with music**: it renders 2 photo slides with the song, checks the sound is in them, and uploads them to Instagram like a carousel would, without publishing (unpublished uploads aren't shown anywhere). Click **📋 Copy report** and send it when asking for help: it also lists the last 20 problems the panel showed you (time, where, short message — no cookies or tokens). These handled problems are not printed as warnings, so Chrome's **Errors** button on the extension card only shows real crashes. The panel header shows which version is running (for example **v1.7.0**). When a post fails, Create also shows a red **Details** line with Instagram's exact answer and a **📋 Copy error report** button (version, tab, music mode, every step and Instagram's answer).
 
 - **👥 Followers check** (your account only): lists who doesn't follow you back and fans you don't follow back. Run it again later to see who **unfollowed** you and who's **new**. **Export CSV** saves the full list. It reads slowly (one page every 1.5 s) and **never unfollows anyone for you**: mass unfollowing is the fastest way to get an account limited. Accounts over 10,000 followers are only partly scanned.
 - **💬 Text templates:** save replies and captions. Click into an Instagram chat box, then **Insert in chat**.

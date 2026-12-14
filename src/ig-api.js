@@ -758,6 +758,10 @@
       .sort((a, b) => b.s - a.s || Number(Boolean(a.t.original)) - Number(Boolean(b.t.original)))
       .map(({ t, s }) => ({ ...t, match: s }));
     if (!tracks.length) {
+      // Logged out, Instagram answers every search with "Page Not Found"; say the real reason.
+      if (!getCookie('ds_user_id') && !getCookie('sessionid')) {
+        throw new IgError('You are logged out of Instagram. Log in in this tab, then search again.', { status: 401 });
+      }
       const why = problems.length ? ` (${problems.join('; ')})` : '';
       throw new IgError(`Couldn't find a reel that uses "${query}". Try the song name with the artist, or paste a reel link that uses it.${why}`, { status: 0 });
     }
@@ -1074,6 +1078,40 @@
     return out;
   }
 
+  /**
+   * One story (instagram.com/stories/<username>/<id>/), with who it mentions, so we can
+   * follow Instagram's rule: you can add a story to your story if it mentions you (or it's yours).
+   */
+  async function getStory(username, storyId) {
+    const id = String(storyId);
+    let raw = null;
+    try {
+      const data = await request(`/api/v1/media/${id}/info/`);
+      raw = data.items?.[0] || null;
+    } catch (err) {
+      if (err.isAuth || err.isRateLimited) throw err;
+    }
+    if (!raw) {
+      const user = await getUser(username);
+      const data = await request(`/api/v1/feed/reels_media/?reel_ids=${encodeURIComponent(user.id)}`);
+      const reel = Object.values(data.reels || {})[0] || (data.reels_media || [])[0];
+      raw = (reel?.items || []).find((x) => String(x.pk || String(x.id || '').split('_')[0]) === id) || null;
+    }
+    const story = normalizeMedia(raw);
+    if (!story) throw new IgError("Couldn't load that story. Stories disappear after 24 hours, and private accounts' stories need you to follow them.", { status: 404 });
+    if (!story.owner.username) story.owner.username = String(username).replace(/^@/, '');
+    const mentionIds = new Set();
+    for (const m of raw.reel_mentions || []) {
+      const uid = m.user?.pk || m.user?.id;
+      if (uid) mentionIds.add(String(uid));
+    }
+    for (const b of raw.story_bloks_stickers || []) {
+      const uid = b.bloks_sticker?.sticker_data?.ig_mention?.account_id;
+      if (uid) mentionIds.add(String(uid));
+    }
+    return { ...story, isStory: true, mentionIds: [...mentionIds] };
+  }
+
   // ------------------------------------------------ tags, mentions, reshare
 
   const r4 = (n) => Math.round(n * 10000) / 10000;
@@ -1367,6 +1405,7 @@
     findSongsByName,
     searchUsers,
     getUser,
+    getStory,
     getMedia,
     getReelSong,
     getAudioPageSong,

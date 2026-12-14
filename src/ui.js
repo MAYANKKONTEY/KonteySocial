@@ -274,11 +274,11 @@
     h(
       'section',
       { class: 'body' },
-      h('p', { class: 'hint' }, 'Put someone’s post or reel on your story, like the app’s send button. The sticker links to the original and credits the creator.'),
+      h('p', { class: 'hint' }, 'Put a post, reel or story on your story. Posts and reels get a sticker that links to the original. A story opens in Create → Story with the creator @mentioned. Instagram only lets you reshare a story that mentions you (or your own).'),
       h(
         'form',
         { class: 'search', ref: 'reshareForm' },
-        h('input', { type: 'search', ref: 'reshareInput', placeholder: 'Paste a post or reel link', 'aria-label': 'Post or reel link' }),
+        h('input', { type: 'search', ref: 'reshareInput', placeholder: 'Paste a post, reel or story link', 'aria-label': 'Post, reel or story link' }),
         h('button', { class: 'btn', type: 'submit', ref: 'reshareLoad' }, 'Load'),
       ),
       h(
@@ -490,7 +490,7 @@
       IGDU.debug.note(`open ${mode}`, err);
     }
     const ctx = pageContext();
-    if (mode === 'reshare' && !$.reshareInput.value && ctx.code) $.reshareInput.value = location.href;
+    if (mode === 'reshare' && !$.reshareInput.value && (ctx.code || parseStoryLink(location.href))) $.reshareInput.value = location.href;
     if (mode === 'download' && !$.dlInput.value) {
       if (ctx.code) $.dlInput.value = location.href;
       else if (ctx.username) $.dlInput.value = `@${ctx.username}`;
@@ -1896,13 +1896,91 @@
   // RESHARE (someone's post/reel → your story, credited and linked)
   // =================================================================
 
-  const reshare = { media: null, bitmap: null, card: null, url: null };
+  const reshare = { media: null, bitmap: null, card: null, url: null, story: null };
+
+  /** instagram.com/stories/<username>/<story id>/ → {username, id}. */
+  function parseStoryLink(text) {
+    const m = String(text || '').match(/instagram\.com\/stories\/([A-Za-z0-9._]+)\/(\d+)/);
+    return m && m[1] !== 'highlights' ? { username: m[1], id: m[2] } : null;
+  }
+
+  async function loadStoryReshare(target) {
+    $.reshareLoad.disabled = true;
+    $.resharePublish.disabled = true;
+    reshare.media = null;
+    reshare.card = null;
+    try {
+      reshareLog.status('Loading story…');
+      const [story, me] = await Promise.all([api.getStory(target.username, target.id), api.currentUser()]);
+      const own = story.owner.id && story.owner.id === String(me.id);
+      const mentioned = story.mentionIds.includes(String(me.id));
+      story.own = Boolean(own);
+      story.allowed = story.own || mentioned;
+      reshare.story = story;
+      if (reshare.url) URL.revokeObjectURL(reshare.url);
+      reshare.url = null;
+      $.reshareImg.src = story.thumb || '';
+      $.reshareOwner.textContent = `@${story.owner.username} · story · ${story.resources[0]?.kind === 'video' ? 'video' : 'photo'}`;
+      $.reshareCaption.textContent = '';
+      $.reshareStatus.textContent = own
+        ? 'This is your own story.'
+        : mentioned
+          ? `@${story.owner.username} mentioned you, so you can add it to your story.`
+          : `Instagram only lets you reshare a story that mentions you. @${story.owner.username} didn't mention you in this one.`;
+      $.reshareStatus.classList.toggle('error-text', !story.allowed);
+      $.resharePreview.hidden = false;
+      $.reshareStyleField.hidden = true;
+      $.resharePublish.textContent = 'Open in Create → Story';
+      reshareLog.reset();
+      $.resharePublish.disabled = !story.allowed;
+    } catch (err) {
+      reshareLog.log(explain(err), 'error');
+      IGDU.debug.note('story reshare', err);
+    } finally {
+      $.reshareLoad.disabled = false;
+    }
+  }
+
+  /** Downloads the story and hands it to Create → Story, with the creator @mentioned as credit. */
+  async function openStoryInCreate() {
+    const story = reshare.story;
+    const res = story?.resources[0];
+    if (!story?.allowed || !res) return;
+    $.resharePublish.disabled = true;
+    reshareLog.reset();
+    try {
+      reshareLog.status(`Downloading the ${res.kind === 'video' ? 'video' : 'photo'}…`);
+      const blob = await dom.fetchBlob(res.url, res.kind === 'video' ? 'video' : 'image');
+      const type = ACCEPTED.test(blob.type) ? blob.type : res.kind === 'video' ? 'video/mp4' : 'image/jpeg';
+      const file = new File([blob], `story-${story.owner.username}-${story.id}.${res.kind === 'video' ? 'mp4' : 'jpg'}`, { type });
+      const credit = story.owner.id && !story.own ? [{ id: story.owner.id, username: story.owner.username, x: 0.5, y: 0.86 }] : [];
+      setMode('create');
+      setTab('story');
+      addFiles([file], [{ people: credit }]);
+      reshareLog.reset();
+      createLog.reset();
+      createLog.log(
+        credit.length
+          ? `Story from @${story.owner.username} added, with @${story.owner.username} mentioned as credit. Add music or text if you like, then press Share.`
+          : 'Your story was added. Add music or text if you like, then press Share.',
+      );
+    } catch (err) {
+      reshareLog.log(explain(err), 'error');
+      IGDU.debug.note('story reshare', err);
+    } finally {
+      $.resharePublish.disabled = !reshare.story?.allowed;
+    }
+  }
 
   async function loadReshare(link) {
-    const code = parseCode(link);
+    const storyTarget = parseStoryLink(link);
     reshareLog.reset();
+    reshare.story = null;
+    $.resharePublish.textContent = 'Add to your story';
+    if (storyTarget) return loadStoryReshare(storyTarget);
+    const code = parseCode(link);
     if (!code) {
-      reshareLog.log('Paste a link to a post or reel, like instagram.com/p/… or instagram.com/reel/…', 'error');
+      reshareLog.log('Paste a link to a post, reel or story, like instagram.com/p/…, instagram.com/reel/… or instagram.com/stories/name/…', 'error');
       return;
     }
     $.reshareLoad.disabled = true;
@@ -1945,6 +2023,7 @@
   });
   $.reshareStyle.addEventListener('change', renderResharePreview);
   $.resharePublish.addEventListener('click', async () => {
+    if (reshare.story) return openStoryInCreate();
     if (state.busy || !reshare.card || !reshare.media?.canReshare) return;
     state.busy = true;
     $.resharePublish.disabled = true;
